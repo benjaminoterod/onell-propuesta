@@ -1,0 +1,82 @@
+/* Empresas Onell — portada corporativa */
+
+.portada { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(3.5rem, 2rem + 5vw, 6.5rem); }
+.portada__txt { display: grid; gap: 1.5rem; justify-items: start; margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+.portada h1 {
+  font-size: var(--t-hero);
+  font-variation-settings: "wdth" 66;
+  font-weight: 850;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  max-width: 17ch;
+}
+@media (min-width: 1000px) {
+  .portada__txt { grid-template-columns: 8fr 4fr; grid-template-rows: 1fr auto auto; column-gap: 4rem; row-gap: 1.5rem; align-items: end; }
+  .portada__txt h1 { grid-column: 1; grid-row: 1 / 4; }
+  .portada__txt .cinta { grid-column: 2; grid-row: 2; }
+  .portada__txt .lead { grid-column: 2; grid-row: 3; }
+}
+
+.divisiones { display: grid; gap: 1.25rem; }
+@media (min-width: 860px) { .divisiones { grid-template-columns: 1fr 1fr; gap: 1.5rem; } }
+
+.division {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  text-decoration: none;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  overflow: hidden;
+  transition: border-color 0.2s var(--ease);
+}
+.division:hover { border-color: var(--linea-fuerte); }
+.division__foto { margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: var(--roca); }
+.division__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
+.division:hover .division__foto img { transform: scale(1.03); }
+.division__txt {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  justify-items: start;
+  padding: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
+}
+.division__anio { margin: 0; font-size: var(--t-sm); font-weight: 700; color: var(--oxido); }
+.division h2 { font-size: var(--t-2xl); }
+.division__txt > p:not(.division__anio) { color: var(--tinta-2); max-width: 32em; }
+.division ul { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 0.4rem; font-size: var(--t-sm); }
+.division li { position: relative; padding-left: 1.2rem; }
+.division li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 0.5rem; height: 0.5rem; background: var(--oxido); }
+.division__cta { margin-top: auto; }
+.division:hover .btn--cotizar { --bg: #e3fa3c; }
+.division:hover .btn--tinta { --bg: #24384a; }
+
+/* Nosotros -------------------------------------------------------- */
+.nosotros { display: grid; gap: 3rem; }
+.nosotros__txt { display: grid; gap: 1.5rem; align-content: start; }
+.nosotros__txt h2 { max-width: 15ch; }
+.nosotros__foto img { aspect-ratio: 4 / 3; border-radius: var(--radio); }
+@media (min-width: 1000px) {
+  .nosotros { grid-template-columns: 5fr 7fr; gap: clamp(3rem, 6vw, 6rem); align-items: center; }
+}
+
+.hitos { list-style: none; margin: 0.5rem 0 0; padding: 0; border-top: 1px solid var(--linea-fuerte); }
+.hitos li {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--linea);
+  align-items: baseline;
+}
+.hitos span {
+  font-weight: 800;
+  font-variation-settings: "wdth" 72;
+  font-size: var(--t-xl);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.hitos li:last-child span { color: var(--oxido); }
+.hitos p { color: var(--tinta-2); }
+
+.trabaja__btns { display: flex; flex-wrap: wrap; gap: 0.75rem; }

@@ -1,0 +1,180 @@
+/* Maestranza Onell — componentes propios */
+
+.marca--mae img { height: 2.9rem; width: auto; }
+
+/* Mosaico del hero: fotos reales del taller ------------------------- */
+.mosaico {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-rows: 1fr 1fr auto;
+  gap: 0.5rem;
+}
+.mosaico .foto img { border-radius: var(--radio); }
+.mosaico__a { grid-row: 1 / 3; }
+.mosaico__a img { aspect-ratio: 3 / 4; }
+.mosaico__b img, .mosaico__c img { aspect-ratio: 4 / 3; }
+.mosaico__cap { grid-column: 1 / -1; margin: 0.1rem 0 0; font-size: var(--t-xs); color: var(--piedra); }
+@media (min-width: 960px) {
+  .mosaico { height: min(74vh, 44rem); min-height: 30rem; }
+  .mosaico .foto { min-height: 0; }
+  .mosaico .foto img { aspect-ratio: auto; height: 100%; }
+}
+
+@media (min-width: 1100px) { .clientes ul.clientes--8 { grid-template-columns: repeat(8, 1fr); } }
+
+/* Capacidades: la ficha técnica del taller ------------------------- */
+.capas {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  border-top: 1px solid rgba(242, 243, 240, 0.22);
+  border-left: 1px solid rgba(242, 243, 240, 0.22);
+}
+.capa {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.6rem;
+  padding: 1.5rem 1.4rem 1.6rem;
+  border-right: 1px solid rgba(242, 243, 240, 0.22);
+  border-bottom: 1px solid rgba(242, 243, 240, 0.22);
+}
+.capa dt { font-size: var(--t-sm); font-weight: 600; color: rgba(242, 243, 240, 0.78); }
+.capa dd { margin: 0; }
+.capa__cifra {
+  align-self: end;
+  font-weight: 850;
+  font-variation-settings: "wdth" 64;
+  font-size: clamp(3.25rem, 2.4rem + 2.6vw, 4.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--nieve);
+}
+.capa__cifra span {
+  font-size: 0.36em;
+  font-weight: 700;
+  font-variation-settings: "wdth" 85;
+  letter-spacing: 0;
+  margin-left: 0.3rem;
+  color: rgba(242, 243, 240, 0.7);
+}
+.capa__cifra--txt { font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.4rem); line-height: 1; }
+.capa__det { font-size: var(--t-sm); color: rgba(242, 243, 240, 0.65); max-width: 26em; }
+.capa--destacada { background: var(--reflectivo); color: var(--tinta); }
+.capa--destacada dt, .capa--destacada .capa__det { color: rgba(22, 34, 45, 0.78); }
+.capa--destacada .capa__cifra, .capa--destacada .capa__cifra span { color: var(--tinta); }
+@media (max-width: 899px) {
+  .capas { grid-template-columns: 1fr 1fr; }
+  .capa { padding: 1.1rem 0.9rem 1.2rem; }
+  .capa--destacada, .capa:last-child { grid-column: 1 / -1; }
+  .capa__cifra { font-size: clamp(2.4rem, 1.6rem + 3.5vw, 3.5rem); }
+  .capa__cifra span { display: block; margin: 0.35rem 0 0; font-size: 0.4em; }
+  .capa--destacada .capa__cifra span { display: inline; }
+  .capa__cifra--txt { font-size: clamp(1.35rem, 1rem + 1.6vw, 1.8rem); }
+  .capa__det { font-size: var(--t-xs); }
+}
+@media (min-width: 900px) {
+  .capas { grid-template-columns: repeat(3, 1fr); }
+  .capa--destacada { grid-row: span 2; }
+  .capa--destacada .capa__cifra { font-size: clamp(5rem, 3rem + 5vw, 8.5rem); }
+}
+
+/* Servicios en acordeón ---------------------------------------------- */
+.acc { border-top: 1px solid var(--linea-fuerte); }
+.acc__item { border-bottom: 1px solid var(--linea); }
+.acc__item summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "tit icono" "res icono";
+  column-gap: 1rem;
+  row-gap: 0.25rem;
+  align-items: center;
+  padding: 1.35rem 0.25rem;
+}
+.acc__item summary::-webkit-details-marker { display: none; }
+.acc__item summary::after {
+  content: "";
+  grid-area: icono;
+  width: 2.5rem; height: 2.5rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--tinta), var(--tinta)) center / 0.9rem 2px no-repeat,
+    linear-gradient(var(--tinta), var(--tinta)) center / 2px 0.9rem no-repeat;
+  transition: transform 0.25s var(--ease), background-color 0.2s, border-color 0.2s;
+}
+.acc__item[open] summary::after {
+  background:
+    linear-gradient(var(--tinta), var(--tinta)) center / 0.9rem 2px no-repeat,
+    var(--reflectivo);
+  border-color: var(--reflectivo);
+}
+.acc__item summary:hover::after { border-color: var(--tinta); }
+.acc__tit {
+  grid-area: tit;
+  font-weight: 800;
+  font-variation-settings: "wdth" 72;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.05;
+}
+.acc__res { grid-area: res; color: var(--tinta-2); font-size: var(--t-sm); }
+.acc__cuerpo {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0 0.25rem 1.75rem;
+}
+.acc__cuerpo img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radio); }
+.acc__cuerpo p { color: var(--tinta-2); max-width: 36em; margin-bottom: 1rem; }
+@media (min-width: 700px) {
+  .acc__cuerpo { grid-template-columns: 15rem 1fr; gap: 1.75rem; }
+  .acc__cuerpo img { aspect-ratio: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .acc__item[open] .acc__cuerpo { animation: abre 0.35s var(--ease); }
+  @keyframes abre { from { opacity: 0; transform: translateY(-6px); } }
+}
+
+/* Proyectos ----------------------------------------------------------- */
+.obras { display: grid; gap: 1.5rem; }
+@media (min-width: 860px) { .obras { grid-template-columns: 1fr 1fr; } }
+.obra {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+.obra__foto { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--roca); cursor: zoom-in; }
+.obra__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease); }
+.obra__foto:hover img { transform: scale(1.03); }
+.obra__txt { display: grid; gap: 1rem; align-content: start; justify-items: start; padding: clamp(1.25rem, 1rem + 1vw, 1.9rem); }
+.obra__txt h3 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
+.obra__txt > p { color: var(--tinta-2); }
+.obra .checks { font-size: var(--t-sm); }
+
+/* Taller ------------------------------------------------------------ */
+.taller { display: grid; gap: 3rem; }
+.taller__txt { display: grid; gap: 1.5rem; align-content: start; }
+.taller__txt h2 { max-width: 14ch; }
+.valores--claro h3 { color: var(--oxido); }
+.valores--claro p { color: var(--tinta-2); }
+.taller__rse { font-size: var(--t-sm); color: var(--tinta-2); padding-top: 1.25rem; border-top: 1px solid var(--linea); max-width: 36em; }
+.taller__fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-content: start; }
+.taller__fotos img { border-radius: var(--radio); aspect-ratio: 4 / 3; }
+.taller__f1 { grid-column: 1 / -1; }
+.taller__f1 img { aspect-ratio: 7 / 5; }
+@media (min-width: 1000px) {
+  .taller { grid-template-columns: 6fr 6fr; gap: clamp(3rem, 6vw, 6rem); align-items: start; }
+}
+
+.cotizar__tip {
+  font-size: var(--t-sm);
+  color: rgba(242, 243, 240, 0.75);
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(242, 243, 240, 0.18);
+  border-radius: var(--radio);
+  max-width: 30em;
+}
