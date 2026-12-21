@@ -1,0 +1,196 @@
+/* ==========================================================================
+   Capa "cabina de instrumentos": la estética futurista y cómoda del sitio.
+   Se carga al final en las tres páginas y solo ajusta lo que ya existe:
+   - paneles flotantes con esquinas suaves (encabezado, secciones oscuras, portada)
+   - retícula técnica y brillo reflectante en las zonas oscuras
+   - cifras y etiquetas como lecturas de tablero (Archivo en ancho expandido)
+   - controles más amables: botones cápsula, campos amplios, foco visible
+   Para volver al estilo anterior basta con quitar este archivo de los HTML.
+   ========================================================================== */
+
+:root {
+  --radio: 12px;
+  --radio-g: 22px;
+  --panel-m: clamp(0.5rem, 0.2rem + 1vw, 1.1rem);
+  --vidrio: rgba(251, 251, 249, 0.72);
+  --sombra-1: 0 1px 2px rgba(22, 34, 45, 0.06), 0 8px 24px -12px rgba(22, 34, 45, 0.18);
+  --sombra-2: 0 2px 4px rgba(22, 34, 45, 0.06), 0 22px 44px -20px rgba(22, 34, 45, 0.35);
+  --brillo: 0 10px 30px -10px rgba(212, 238, 26, 0.75);
+  --reticula:
+    linear-gradient(rgba(242, 243, 240, 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(242, 243, 240, 0.045) 1px, transparent 1px) 0 0 / 56px 56px;
+}
+
+body {
+  line-height: 1.65;
+  background:
+    radial-gradient(60rem 30rem at 100% 0%, rgba(212, 238, 26, 0.06), transparent 70%),
+    var(--nieve);
+}
+::selection { background: var(--reflectivo); color: var(--tinta); }
+html { scrollbar-color: rgba(22, 34, 45, 0.35) transparent; }
+:focus-visible { border-radius: 8px; }
+
+/* Etiquetas y cifras: lectura de tablero ------------------------------ */
+.hechos dt, .equipo__tipo, .division__anio, .cine__marca, .marca__div,
+.capa dt, .pie__dato span, .clientes__tit, .campo > span, .form legend, .cine__nota {
+  font-variation-settings: "wdth" 112;
+  letter-spacing: 0.01em;
+}
+.hechos dd, .capa__cifra, .contacto-directo a, .chip span { font-variant-numeric: tabular-nums; }
+
+/* Encabezado: cápsula de vidrio flotante -------------------------------- */
+.hdr {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+  padding: 0.5rem var(--panel-m);
+  pointer-events: none;
+}
+.hdr__in {
+  position: relative;
+  pointer-events: auto;
+  height: calc(var(--header-h) - 1rem);
+  max-width: calc(var(--max) - 2 * var(--gutter) + 2.4rem);
+  padding-inline: 1.2rem 0.5rem;
+  background: var(--vidrio);
+  backdrop-filter: saturate(1.6) blur(16px);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--linea), var(--sombra-1);
+  overflow: hidden;
+}
+.hdr.is-scrolled .hdr__in { box-shadow: 0 0 0 1px var(--linea), var(--sombra-2); }
+.hdr .hdr__avance { left: 1.5rem; right: 1.5rem; bottom: 0; border-radius: 2px; }
+.marca img { height: 2.4rem; }
+.menu-btn { border-radius: 999px; background: rgba(255, 255, 255, 0.6); }
+.menu-movil {
+  inset: calc(var(--header-h) + 0.25rem) var(--panel-m) auto;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-g);
+  background: var(--vidrio);
+  backdrop-filter: saturate(1.6) blur(18px);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  box-shadow: var(--sombra-2);
+  padding-block: 0.5rem 1rem;
+}
+.menu-movil a:last-child { border-bottom: 0; }
+.nav a::after { border-radius: 2px; }
+
+/* Aviso superior: banda fina con esquinas suaves */
+.aviso { margin: 0.5rem var(--panel-m) 0; border-radius: 999px; }
+@media (max-width: 699px) { .aviso { border-radius: 16px; } }
+
+/* Botones: cápsulas con respuesta luminosa ---------------------------- */
+.btn { border-radius: 999px; padding-inline: 1.55rem; }
+.btn--cotizar { box-shadow: 0 0 0 0 rgba(212, 238, 26, 0); transition: background-color 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.25s var(--sale), transform 0.12s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .btn--cotizar:hover { box-shadow: var(--brillo); }
+  .btn--tinta:hover, .btn--borde:hover { box-shadow: var(--sombra-1); }
+}
+.chip { background: rgba(255, 255, 255, 0.55); border-color: var(--linea); }
+.chip[aria-pressed="true"] { box-shadow: 0 6px 18px -8px rgba(22, 34, 45, 0.6); }
+.equipo__add { border-radius: 999px; justify-content: center; }
+.equipo__add[aria-pressed="true"] { box-shadow: var(--brillo); }
+
+/* Zonas oscuras: paneles con retícula técnica --------------------------- */
+.sec--tinta, .pie, .cine__escena {
+  margin-inline: var(--panel-m);
+  border-radius: var(--radio-g);
+}
+.sec--tinta, .pie {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(50rem 26rem at 88% -10%, rgba(212, 238, 26, 0.09), transparent 70%),
+    radial-gradient(40rem 30rem at 0% 110%, rgba(164, 68, 28, 0.12), transparent 70%),
+    var(--reticula),
+    var(--tinta);
+}
+.sec--tinta + .sec--tinta { margin-top: var(--panel-m); }
+.pie { margin-block: var(--panel-m); }
+.sec--roca {
+  margin-inline: var(--panel-m);
+  border-radius: var(--radio-g);
+  background: linear-gradient(180deg, #ebe7df, var(--roca));
+}
+.cine__escena { overflow: hidden; }
+.cine__despues { padding-top: 1.5rem; }
+
+/* Tarjetas y fotos: superficies con profundidad suave ------------------ */
+.flota { gap: clamp(0.6rem, 0.4rem + 0.6vw, 1rem); background: none; border: 0; }
+.equipo {
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--sombra-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .equipo:hover { box-shadow: var(--sombra-2); border-color: var(--linea-fuerte); }
+}
+@media (max-width: 559px) {
+  .equipo { border-radius: 16px; }
+  .equipo__foto { border-radius: 10px; }
+}
+.obra, .division { border-radius: var(--radio-g); box-shadow: var(--sombra-1); border-color: var(--linea); }
+.division:hover, .obra:hover { box-shadow: var(--sombra-2); }
+.division, .obra { transition: border-color 0.2s var(--ease), box-shadow 0.35s var(--sale); }
+.proy__fotos a, .empresa__foto img, .nosotros__foto img, .hero__foto img, .taller__fotos img, .mosaico .foto img { border-radius: 16px; }
+.panorama { margin-inline: var(--panel-m); border-radius: var(--radio-g); }
+.srv img { border-radius: 14px; }
+.comunicado { border-radius: var(--radio-g); box-shadow: var(--sombra-1); }
+.equipos-usados { border-radius: 14px; }
+
+/* Cifras de la portada: tablero con divisiones */
+.hechos { border-top-color: var(--linea-fuerte); }
+.hechos div { padding-left: 0.9rem; border-left: 2px solid var(--reflectivo); }
+
+/* Capacidades del taller (Maestranza): celdas de instrumento */
+.capas { border: 0; gap: 0.6rem; }
+.capa {
+  border: 1px solid rgba(242, 243, 240, 0.14);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(242, 243, 240, 0.06), rgba(242, 243, 240, 0.015));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.capa--destacada { background: var(--reflectivo); border-color: var(--reflectivo); box-shadow: 0 24px 60px -30px rgba(212, 238, 26, 0.7); }
+
+/* Formulario: campos amplios, foco que se ve ------------------------- */
+.campo input, .campo select, .campo textarea {
+  min-height: 3.25rem;
+  border-radius: 14px;
+  border-color: rgba(242, 243, 240, 0.2);
+  background: rgba(242, 243, 240, 0.05);
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.2s var(--sale);
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus { box-shadow: 0 0 0 4px rgba(212, 238, 26, 0.18); }
+.cot-resumen, .cotizar__tip {
+  border-radius: 18px;
+  border-color: rgba(242, 243, 240, 0.14);
+  background: rgba(242, 243, 240, 0.04);
+  backdrop-filter: blur(6px);
+}
+.form__error { border-radius: 14px; }
+
+/* Bandeja de cotización: cápsula flotante */
+.bandeja {
+  left: var(--panel-m); right: var(--panel-m); bottom: var(--panel-m);
+  border-radius: var(--radio-g);
+  overflow: hidden;
+  box-shadow: 0 24px 50px -20px rgba(10, 16, 22, 0.6);
+  transform: translateY(calc(100% + 2rem));
+}
+.bandeja.is-on { transform: none; }
+
+/* Visor y botón de WhatsApp */
+.visor { background: rgba(10, 16, 22, 0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.visor__btn { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.wsp { box-shadow: 0 10px 26px -8px rgba(31, 157, 85, 0.7); }
+
+/* Pie: sin esquinas en la base, con un poco más de aire */
+.pie__base { border-top-color: rgba(242, 243, 240, 0.1); }
+
+/* pista de la portada: una sola línea, en cápsula de vidrio */
+.cine__pista span { white-space: nowrap; }

@@ -448,7 +448,7 @@ const porId = new Map(FLOTA.map((m) => [m.id, m]));
     const barra = document.createElement("span");
     barra.className = "hdr__avance";
     barra.setAttribute("aria-hidden", "true");
-    hdr.appendChild(barra);
+    (hdr.querySelector(".hdr__in") || hdr).appendChild(barra);
     let pendiente = false;
     const pintar = () => {
       pendiente = false;
