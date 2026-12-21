@@ -16,27 +16,40 @@
 .hero__foto { align-self: stretch; }
 .hero__foto img { aspect-ratio: 4 / 3; border-radius: var(--radio); }
 
-/* Portada con video en bucle (Maquinaria) */
-.hero__marco { position: relative; overflow: hidden; border-radius: var(--radio); background: var(--tinta); aspect-ratio: 16 / 10; }
-.hero__foto--video img,
-.hero__foto--video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; border-radius: 0; }
-.hero__foto--video video { opacity: 0; transition: opacity 0.6s var(--ease); }
-.hero__foto--video.reproduce video { opacity: 1; }
-.hero__pausa {
-  position: absolute; right: 0.75rem; bottom: 0.75rem;
-  display: inline-flex; align-items: center; gap: 0.45rem;
-  min-height: 2.5rem; padding: 0 0.85rem;
-  font: inherit; font-size: var(--t-xs); font-weight: 650; color: var(--papel);
-  background: rgba(22, 34, 45, 0.72); border: 0; border-radius: 999px; cursor: pointer;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  transition: background-color 0.2s;
+/* Portada con escena que avanza con el scroll (Maquinaria) */
+.hero__grid--escena { grid-template-areas: "txt" "fig" "pasos"; align-items: start; }
+.hero__grid--escena > .hero__txt { grid-area: txt; }
+.hero__escena {
+  grid-area: fig; margin: 0;
+  position: sticky; top: var(--header-h); z-index: 2;
+  padding-block: 0.75rem; background: var(--nieve);
 }
-.hero__pausa:hover { background: rgba(22, 34, 45, 0.9); }
-.hero__pausa:focus-visible { outline: 2px solid var(--reflectivo); outline-offset: 2px; }
-.hero__pausa svg { fill: currentColor; }
-.hero__pausa .i-play, .hero__pausa[aria-pressed="true"] .i-pausa { display: none; }
-.hero__pausa[aria-pressed="true"] .i-play { display: inline; }
-@media (max-width: 560px) { .hero__pausa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .hero__pausa { padding: 0; width: 2.5rem; justify-content: center; } }
+.hero__marco { position: relative; overflow: hidden; border-radius: var(--radio); background: #c9c3b6; aspect-ratio: 16 / 10; }
+.hero__marco img, .hero__marco canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero__marco canvas { opacity: 0; transition: opacity 0.4s var(--ease); }
+.escena-lista .hero__marco canvas { opacity: 1; }
+.hero__escena figcaption { margin-top: 0.6rem; font-size: var(--t-xs); color: var(--piedra); }
+.hero__pista {
+  display: none; position: absolute; left: 50%; bottom: 1.1rem; translate: -50% 0; margin: 0;
+  padding: 0.5rem 0.9rem; border-radius: 999px; white-space: nowrap;
+  font-size: var(--t-xs); font-weight: 650; color: var(--papel);
+  background: rgba(22, 34, 45, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: opacity 0.4s var(--ease);
+}
+.escena-lista .hero__pista { display: block; }
+.escena-lista .hero__pista.oculta { opacity: 0; }
+.hero__avance { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(22, 34, 45, 0.25); display: none; }
+.escena-lista .hero__avance { display: block; }
+.hero__avance i { display: block; height: 100%; width: 100%; background: var(--reflectivo); transform-origin: left; transform: scaleX(0); }
+
+.pasos { grid-area: pasos; list-style: none; margin: 0; padding: 0; }
+.paso { display: grid; gap: 0.6rem; align-content: center; justify-items: start; padding-block: 1.5rem; border-top: 1px solid var(--linea); }
+.paso h2 { font-size: var(--t-xl); font-variation-settings: "wdth" 72; font-weight: 800; line-height: 1.05; margin: 0; }
+.paso p { margin: 0; color: var(--tinta-2); max-width: 38ch; }
+.paso .btn { margin-top: 0.6rem; }
+.escena-activa .paso { min-height: 52vh; border-top: 0; opacity: 0.32; transition: opacity 0.35s var(--ease); }
+.escena-activa .paso.activo { opacity: 1; }
+.escena-activa .paso:last-child { min-height: 60vh; }
 
 .hechos {
   display: grid;
@@ -61,6 +74,11 @@
 @media (min-width: 960px) {
   .hero__grid { grid-template-columns: 5fr 7fr; gap: clamp(2.5rem, 4vw, 4.5rem); }
   .hero__foto:not(.hero__foto--video) img { aspect-ratio: auto; height: min(74vh, 44rem); min-height: 30rem; }
+  .hero__grid--escena { grid-template-areas: "txt fig" "pasos fig"; }
+  .hero__escena { top: calc(var(--header-h) + 1.5rem); padding: 0; background: none; }
+  .hero__grid--escena > .hero__txt { min-height: calc(100svh - var(--header-h) - 9rem); align-content: center; }
+  .escena-activa .paso { min-height: 78vh; }
+  .escena-activa .paso:last-child { min-height: 70vh; }
 }
 
 /* Servicios ------------------------------------------------------- */

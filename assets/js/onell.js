@@ -284,33 +284,146 @@ const porId = new Map(FLOTA.map((m) => [m.id, m]));
 })();
 
 /* Año actual en el pie -------------------------------------------- */
-// Portada con video en bucle: solo se carga si el usuario no pidió reducir el movimiento.
-// Elige el archivo según el ancho, se pausa fuera de pantalla y tiene botón de pausa.
+// Portada de Maquinaria: la animación del galpón avanza con el scroll.
+// Cada paso del texto (data-t, en segundos de la animación) fija un punto de la línea de tiempo.
+// Sin JS, con "reducir movimiento" o con ahorro de datos, queda la imagen fija del cuadro final.
 (() => {
-  const fig = document.querySelector("[data-hero-video]");
+  const fig = document.querySelector("[data-escena]");
   if (!fig) return;
-  const video = fig.querySelector("video");
-  const boton = fig.querySelector(".hero__pausa");
   const reducir = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (reducir.matches || !video.canPlayType("video/mp4")) return;
   const ahorro = navigator.connection && navigator.connection.saveData;
-  if (ahorro) return;
-  const grande = window.matchMedia("(min-width: 700px)").matches && window.devicePixelRatio * fig.clientWidth > 900;
-  video.src = grande ? video.dataset.srcGrande : video.dataset.srcChico;
-  video.preload = "auto";
-  let pausadoPorUsuario = false;
-  const reproducir = () => { const p = video.play(); if (p) p.catch(() => {}); };
-  video.addEventListener("playing", () => { fig.classList.add("reproduce"); boton.hidden = false; }, { once: true });
-  boton.addEventListener("click", () => {
-    pausadoPorUsuario = !video.paused;
-    if (pausadoPorUsuario) video.pause(); else reproducir();
-    boton.setAttribute("aria-pressed", String(pausadoPorUsuario));
-    boton.querySelector("span").textContent = pausadoPorUsuario ? "Reanudar animación" : "Pausar animación";
+  if (reducir.matches || ahorro || !("IntersectionObserver" in window)) return;
+
+  const seccion = fig.closest("section");
+  const canvas = fig.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const pista = fig.querySelector(".hero__pista");
+  const avance = fig.querySelector(".hero__avance i");
+  const pasos = Array.from(seccion.querySelectorAll(".paso[data-t]"));
+  const N = parseInt(fig.dataset.cuadros, 10);
+  const DUR = 17.6; // segundos de animación que cubren los cuadros
+  const ruta = fig.dataset.ruta;
+  const cuadros = new Array(N);
+  let actual = 0, objetivo = 0, dibujado = -1, visible = true, anclas = [[0, 0]];
+
+  seccion.classList.add("escena-activa");
+
+  const soportaAvif = () => new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => ok(img.width > 0);
+    img.onerror = () => ok(false);
+    img.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=";
   });
+
+  // Orden de carga: primero cuadros repartidos en toda la línea de tiempo, después los intermedios.
+  function ordenCarga() {
+    const orden = [], visto = new Set();
+    for (let salto = 32; salto >= 1; salto /= 2) {
+      for (let i = 0; i < N; i += salto) if (!visto.has(i)) { visto.add(i); orden.push(i); }
+      if (!visto.has(N - 1)) { visto.add(N - 1); orden.push(N - 1); }
+    }
+    return orden;
+  }
+
+  function cercano(i) {
+    for (let d = 0; d < N; d++) {
+      if (i - d >= 0 && cuadros[i - d]) return cuadros[i - d];
+      if (i + d < N && cuadros[i + d]) return cuadros[i + d];
+    }
+    return null;
+  }
+
+  function ajustarCanvas() {
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    dibujado = -1;
+  }
+
+  function dibujar(i) {
+    const img = cercano(i);
+    if (!img) return;
+    const cw = canvas.width, ch = canvas.height;
+    const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
+
+  // Anclas: scroll 0 = cuadro 0; cada paso centrado en pantalla = su segundo de animación.
+  function medirAnclas() {
+    const y0 = window.scrollY;
+    anclas = [[0, 0]].concat(pasos.map((p) => {
+      const r = p.getBoundingClientRect();
+      return [y0 + r.top + r.height / 2 - window.innerHeight / 2, parseFloat(p.dataset.t)];
+    }));
+  }
+
+  function tiempoEn(y) {
+    if (y <= anclas[0][0]) return 0;
+    for (let k = 1; k < anclas.length; k++) {
+      const [ya, ta] = anclas[k - 1], [yb, tb] = anclas[k];
+      if (y <= yb) return ta + (tb - ta) * Math.max(0, (y - ya) / Math.max(1, yb - ya));
+    }
+    return anclas[anclas.length - 1][1];
+  }
+
+  function alScroll() {
+    const y = window.scrollY;
+    objetivo = Math.min(N - 1, (tiempoEn(y) / DUR) * (N - 1));
+    pista.classList.toggle("oculta", y > 40);
+    // paso activo: el más cercano al centro de la pantalla
+    let mejor = null, dist = Infinity;
+    pasos.forEach((p) => {
+      const r = p.getBoundingClientRect();
+      const d = Math.abs(r.top + r.height / 2 - window.innerHeight / 2);
+      if (d < dist) { dist = d; mejor = p; }
+    });
+    pasos.forEach((p) => p.classList.toggle("activo", p === mejor && y > 40));
+  }
+
+  function bucle() {
+    if (!visible) return;
+    actual += (objetivo - actual) * 0.16;
+    if (Math.abs(objetivo - actual) < 0.02) actual = objetivo;
+    const i = Math.round(actual);
+    if (i !== dibujado) { dibujar(i); dibujado = i; }
+    avance.style.transform = "scaleX(" + (actual / (N - 1)).toFixed(4) + ")";
+    requestAnimationFrame(bucle);
+  }
+
+  soportaAvif().then((avif) => {
+    const grande = fig.clientWidth > 520; // celulares: versión liviana de 704 px
+    const pref = avif && grande ? "g" : "c", ext = avif ? "avif" : "webp";
+    const url = (i) => ruta + pref + String(i).padStart(3, "0") + "." + ext;
+    const orden = ordenCarga();
+    let siguiente = 0;
+    const cargarUno = () => {
+      if (siguiente >= orden.length) return;
+      const i = orden[siguiente++], img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        cuadros[i] = img;
+        if (i === 0) { ajustarCanvas(); medirAnclas(); alScroll(); fig.classList.add("escena-lista"); }
+        dibujado = -1;
+        cargarUno();
+      };
+      img.onerror = cargarUno;
+      img.src = url(i);
+    };
+    for (let k = 0; k < 6; k++) cargarUno();
+  });
+
+  window.addEventListener("scroll", alScroll, { passive: true });
+  window.addEventListener("resize", () => { ajustarCanvas(); medirAnclas(); alScroll(); });
+  window.addEventListener("load", () => { medirAnclas(); alScroll(); });
   new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) { if (!pausadoPorUsuario) reproducir(); } else video.pause();
-  }, { threshold: 0.15 }).observe(fig);
-  reducir.addEventListener("change", (e) => { if (e.matches) { video.pause(); fig.classList.remove("reproduce"); boton.hidden = true; } });
+    const antes = visible;
+    visible = e.isIntersecting;
+    if (visible && !antes) requestAnimationFrame(bucle);
+  }).observe(seccion);
+  medirAnclas();
+  alScroll();
+  requestAnimationFrame(bucle);
 })();
 
 $$("[data-anio]").forEach((el) => (el.textContent = new Date().getFullYear()));
