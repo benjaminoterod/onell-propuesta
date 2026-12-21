@@ -295,7 +295,7 @@ const porId = new Map(FLOTA.map((m) => [m.id, m]));
   if (reducir.matches || ahorro) return;
 
   const N = 131;                 // cuadros por secuencia
-  const RUTA = "../assets/escena/";
+  const RUTA = sec.dataset.ruta || "assets/escena/";
   const FIN_ANIM = 0.86;         // la animación termina antes del final del recorrido y queda quieta un momento
   const escena = sec.querySelector(".cine__escena");
   const canvas = sec.querySelector(".cine__lienzo");

@@ -1,6 +1,8 @@
 /* Empresas Onell — portada corporativa */
 
-.portada { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(3.5rem, 2rem + 5vw, 6.5rem); }
+.portada { padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem) clamp(3.5rem, 2rem + 5vw, 6.5rem); }
+.portada .cine__lead-movil { margin: 0 0 2rem; }
+.hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .portada__txt { display: grid; gap: 1.5rem; justify-items: start; margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
 .portada h1 {
   font-size: var(--t-hero);

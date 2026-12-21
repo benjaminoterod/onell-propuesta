@@ -1,0 +1,77 @@
+/* Portada cine (inicio y Maquinaria): la flota sale del galpón mientras se baja ----------
+   La usan index.html y maquinaria/index.html; el script está en onell.js. */
+.cine { position: relative; background: #1c2a3a; }
+.cine__escena {
+  position: relative; overflow: hidden;
+  height: calc(100svh - var(--header-h)); min-height: 34rem; max-height: 62rem;
+}
+.cine-activo .cine { height: 290vh; }
+.cine-activo .cine__escena { position: sticky; top: var(--header-h); max-height: none; }
+.cine picture, .cine__fija, .cine__lienzo, .cine__velo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cine__fija { object-fit: cover; object-position: 55% 50%; }
+.cine__lienzo { opacity: 0; transition: opacity 0.5s var(--ease); }
+.cine-listo .cine__lienzo { opacity: 1; }
+/* velo: oscurece el cielo detrás del texto sin apagar la escena */
+.cine__velo {
+  background:
+    linear-gradient(180deg, rgba(12, 22, 34, 0.42) 0%, rgba(12, 22, 34, 0.1) 34%, rgba(12, 22, 34, 0) 50%),
+    linear-gradient(0deg, rgba(12, 22, 34, 0.72) 0%, rgba(12, 22, 34, 0.32) 20%, rgba(12, 22, 34, 0) 36%),
+    linear-gradient(100deg, rgba(12, 22, 34, 0.4) 0%, rgba(12, 22, 34, 0) 45%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cine__arriba { animation: cine-llega 1s var(--sale) 0.15s both; }
+  @keyframes cine-llega { from { opacity: 0; transform: translateY(20px); } }
+}
+.cine__txt {
+  position: relative; height: 100%;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;
+  padding-block: clamp(1.75rem, 1rem + 3vw, 3.5rem) clamp(2rem, 1rem + 3vw, 3.25rem);
+  color: var(--nieve);
+}
+.cine__arriba, .cine__abajo { display: grid; gap: 1.1rem; justify-items: start; }
+.cine__marca { margin: 0; font-size: var(--t-sm); font-weight: 650; color: var(--reflectivo); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35); }
+.cine__tit {
+  margin: 0; max-width: 15ch;
+  font-size: clamp(2.5rem, 1.3rem + 3.6vw, 4.9rem);
+  font-variation-settings: "wdth" 66; font-weight: 850; line-height: 0.94; letter-spacing: -0.02em;
+  text-shadow: 0 2px 30px rgba(8, 16, 26, 0.35);
+}
+.cine__lead { color: rgba(242, 243, 240, 0.9); max-width: 30em; text-shadow: 0 1px 14px rgba(8, 16, 26, 0.5); }
+.cine__pista {
+  position: absolute; left: 50%; bottom: 1.25rem; translate: -50% 0; margin: 0;
+  display: none; align-items: center; gap: 0.6rem;
+  padding: 0.55rem 1rem; border-radius: 999px;
+  font-size: var(--t-xs); font-weight: 650; color: var(--nieve);
+  background: rgba(12, 22, 34, 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: opacity 0.4s var(--ease);
+}
+.cine__pista::before { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; translate: 0 -0.15rem; animation: pista 1.6s var(--ease) infinite; }
+@keyframes pista { 50% { translate: 0 0.15rem; } }
+.cine-listo .cine__pista { display: inline-flex; }
+.cine__pista.oculta { opacity: 0; }
+.cine__nota { position: absolute; right: 1rem; bottom: 0.9rem; margin: 0; font-size: 0.72rem; color: rgba(242, 243, 240, 0.7); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+/* texto que aparece con el scroll: cada palabra pasa de tenue a sólida */
+.cine-activo .cine__tit .p { opacity: var(--o, 0.22); transition: opacity 0.25s linear; }
+.cine-activo .cine__abajo { opacity: var(--o-abajo, 0); translate: 0 calc((1 - var(--o-abajo, 0)) * 1.25rem); }
+.cine-activo .cine__abajo[data-oculto] { visibility: hidden; }
+.cine__hechos { border-top: 0; margin: 0; padding-block: 1.75rem 0; }
+.cine__lead-movil { display: none; }
+.cine__hechos dt { color: var(--tinta-2); }
+
+/* celular y tablet vertical: título arriba, bajada y botones abajo, sobre el suelo */
+@media (max-aspect-ratio: 1/1) {
+  .cine__fija { object-position: 50% 50%; }
+  .cine__txt { padding-bottom: 2.5rem; }
+  .cine__velo {
+    background:
+      linear-gradient(180deg, rgba(12, 22, 34, 0.55) 0%, rgba(12, 22, 34, 0.1) 32%, rgba(12, 22, 34, 0) 45%),
+      linear-gradient(0deg, rgba(12, 22, 34, 0.7) 0%, rgba(12, 22, 34, 0.25) 16%, rgba(12, 22, 34, 0) 28%);
+  }
+  .cine__tit { font-size: clamp(2.3rem, 1.2rem + 5.4vw, 3.6rem); }
+  /* en vertical la bajada va debajo de la animación para no tapar las máquinas */
+  .cine__lead { display: none; }
+  .cine__lead-movil { display: block; margin: 1.75rem 0 0; }
+  .cine__ctas { flex-wrap: nowrap; gap: 0.5rem; }
+  .cine__ctas .btn { min-height: 3rem; padding: 0.7rem 1rem; font-size: var(--t-sm); }
+  .cine__pista { bottom: auto; top: 46%; }
+}

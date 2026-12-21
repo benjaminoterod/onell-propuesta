@@ -19,7 +19,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <link rel="stylesheet" href="assets/css/onell.css">
+<link rel="stylesheet" href="assets/css/cine.css">
 <link rel="stylesheet" href="assets/css/home.css">
+<link rel="preload" as="image" href="assets/img/galpon-final.jpg" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="assets/img/galpon-final-alto.jpg" media="(max-aspect-ratio: 1/1)">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -80,18 +83,39 @@
 
 <main id="main">
 
-  <section class="portada">
-    <div class="wrap">
-      <div class="portada__txt entra">
-        <h1>Movemos la tierra y fabricamos las piezas que necesita la minería del norte.</h1>
-        <span class="cinta" aria-hidden="true"></span>
-        <p class="lead">Empresas Onell reúne a dos compañías de La Serena: Onell Maquinarias, que trabaja desde 1994, y Maestranza Onell, desde 2012.</p>
+  <section class="cine" data-cine data-ruta="assets/escena/" aria-labelledby="hero-tit">
+    <div class="cine__escena">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="assets/img/galpon-final-alto.jpg" width="810" height="1440">
+        <img class="cine__fija" src="assets/img/galpon-final.jpg" alt="Recreación 3D de una excavadora, una retroexcavadora y un camión tolva de Onell frente a su galpón azul" width="1600" height="900" fetchpriority="high">
+      </picture>
+      <canvas class="cine__lienzo" aria-hidden="true"></canvas>
+      <div class="cine__velo" aria-hidden="true"></div>
+      <div class="wrap cine__txt">
+        <div class="cine__arriba">
+          <p class="cine__marca">Empresas Onell, La Serena</p>
+          <h1 class="cine__tit" id="hero-tit">Movemos la tierra y fabricamos las piezas que necesita la minería del norte.</h1>
+        </div>
+        <div class="cine__abajo">
+          <p class="lead cine__lead">Dos compañías de La Serena: Onell Maquinarias, que trabaja desde 1994, y Maestranza Onell, desde 2012.</p>
+          <div class="hero__ctas cine__ctas">
+            <a class="btn btn--cotizar" href="maquinaria/">Onell Maquinarias</a>
+            <a class="btn btn--borde on-dark" href="maestranza/">Maestranza Onell</a>
+          </div>
+        </div>
       </div>
+      <p class="cine__pista" aria-hidden="true"><span>Baja para abrir el portón</span></p>
+      <p class="cine__nota">Recreación 3D</p>
+    </div>
+  </section>
 
+  <section class="portada" aria-label="Nuestras empresas">
+    <div class="wrap">
+      <p class="lead cine__lead-movil">Dos compañías de La Serena: Onell Maquinarias, que trabaja desde 1994, y Maestranza Onell, desde 2012.</p>
       <div class="divisiones">
         <a class="division" href="maquinaria/" id="maquinaria">
           <figure class="division__foto">
-            <img src="assets/img/div-maquinaria.jpg" alt="Camiones tolva naranjos y cargador frontal de Onell en la faena de Mina El Indio" width="1280" height="668" fetchpriority="high">
+            <img src="assets/img/div-maquinaria.jpg" alt="Camiones tolva naranjos y cargador frontal de Onell en la faena de Mina El Indio" width="1280" height="668" loading="lazy">
           </figure>
           <div class="division__txt">
             <p class="division__anio">Desde 1994</p>
