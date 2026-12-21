@@ -432,4 +432,123 @@ const porId = new Map(FLOTA.map((m) => [m.id, m]));
   });
 })();
 
+/* Movimiento al hacer scroll -------------------------------------------
+   - Bloques que aparecen al entrar en pantalla, escalonados según llegan.
+   - Fotos que se descubren, cinta reflectante que se tiende.
+   - Cifras que cuentan hasta su valor (los años quedan fijos).
+   - Barra de avance de lectura bajo el encabezado.
+   Solo se marca lo que está bajo el pliegue: nada parpadea al cargar, y sin JS
+   o con "reducir movimiento" todo queda visible y quieto. */
+(() => {
+  const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // barra de avance (también con movimiento reducido: no desplaza nada, solo indica)
+  const hdr = $(".hdr");
+  if (hdr) {
+    const barra = document.createElement("span");
+    barra.className = "hdr__avance";
+    barra.setAttribute("aria-hidden", "true");
+    hdr.appendChild(barra);
+    let pendiente = false;
+    const pintar = () => {
+      pendiente = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      barra.style.transform = "scaleX(" + (max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : 0) + ")";
+    };
+    window.addEventListener("scroll", () => { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }, { passive: true });
+    pintar();
+  }
+
+  if (quieto || !("IntersectionObserver" in window)) return;
+
+  const BLOQUES = [
+    ".sec-head > *", ".servicios__head > *", ".srv", ".equipo", ".chip",
+    ".proy__txt > *", ".valores > *", ".empresa > *:not(.valores)", ".trabaja > *",
+    ".cotizar__grid > *", ".capa", ".acc", ".obra__txt",
+    ".hechos > div", ".cine__despues > .lead", ".pie__grid > *",
+  ].join(",");
+  const FOTOS = ".proy__fotos a, .obra__foto, .panorama";
+
+  const bajoPliegue = (el) => el.getBoundingClientRect().top > window.innerHeight * 0.92;
+
+  // terminada la entrada se quitan las clases, para que el hover y otros efectos respondan al instante
+  // en las fotos la transición que termina última es la de la imagen (transform)
+  const limpiar = (el, a, b) => {
+    const foto = a === "rv-foto";
+    const fin = (e) => {
+      if (foto ? !(e.target.tagName === "IMG" && e.propertyName === "transform") : e.target !== el) return;
+      el.removeEventListener("transitionend", fin);
+      el.classList.remove(a);
+      el.classList.remove(b);
+      el.style.removeProperty("--rv-d");
+    };
+    el.addEventListener("transitionend", fin);
+  };
+
+  const io = new IntersectionObserver((entradas) => {
+    // las que entran juntas (una fila de tarjetas, por ejemplo) se escalonan
+    let n = 0;
+    entradas.filter((e) => e.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
+      .forEach((e) => {
+        const el = e.target;
+        el.style.setProperty("--rv-d", Math.min(n++, 6) * 70 + "ms");
+        el.classList.add("visto");
+        if (el.classList.contains("rv-foto")) limpiar(el, "rv-foto", "visto");
+        else if (el.classList.contains("rv")) limpiar(el, "rv", "visto");
+        io.unobserve(el);
+      });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+  const marcar = (sel, clase) => $$(sel).forEach((el) => {
+    if (el.closest(".entra, .cine") || el.classList.contains(clase) || !bajoPliegue(el)) return;
+    el.classList.add(clase);
+    io.observe(el);
+  });
+  marcar(FOTOS, "rv-foto");
+  marcar(BLOQUES, "rv");
+  marcar(".sec .cinta", "rv-cinta");
+
+  // cifras que cuentan: solo el primer número de cada una; los años (1900 a 2100) no se animan
+  const fmt = new Intl.NumberFormat("es-CL");
+  const contador = new IntersectionObserver((entradas) => entradas.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    contador.unobserve(el);
+    const t0 = performance.now(), dur = 1400;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / dur), v = 1 - Math.pow(1 - k, 4);
+      el._nodo.nodeValue = el._pre + fmt.format(Math.round(el._fin * v)) + el._post;
+      if (k < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }), { threshold: 0.6 });
+  $$(".hechos dd, .capa__cifra").forEach((el) => {
+    const nodo = Array.from(el.childNodes).find((n) => n.nodeType === 3 && /\d/.test(n.nodeValue));
+    if (!nodo || !bajoPliegue(el)) return;
+    const m = nodo.nodeValue.match(/^(\D*)([\d.]+)([\s\S]*)$/);
+    if (!m) return;
+    const fin = parseInt(m[2].replace(/\./g, ""), 10);
+    if (!fin || (fin > 1900 && fin < 2100)) return;
+    el.style.minWidth = el.getBoundingClientRect().width + "px"; // el ancho no salta mientras cuenta
+    el._nodo = nodo; el._fin = fin; el._pre = m[1]; el._post = m[3];
+    nodo.nodeValue = m[1] + "0" + m[3];
+    contador.observe(el);
+  });
+
+  // al filtrar la flota, las tarjetas que quedan entran en cascada corta
+  const filtros = $("#flota-filtros");
+  if (filtros && Element.prototype.animate) {
+    filtros.addEventListener("click", (e) => {
+      if (!e.target.closest(".chip")) return;
+      requestAnimationFrame(() => {
+        $$("#flota-grid .equipo:not([hidden])").slice(0, 16).forEach((li, i) => {
+          li.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+            { duration: 320, delay: i * 28, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards" });
+        });
+      });
+    });
+  }
+})();
+
 $$("[data-anio]").forEach((el) => (el.textContent = new Date().getFullYear()));

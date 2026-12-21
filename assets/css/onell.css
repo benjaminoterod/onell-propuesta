@@ -153,7 +153,7 @@ h3 { font-size: var(--t-xl); line-height: 1.05; }
   transition: background-color 0.18s var(--ease), color 0.18s var(--ease),
     border-color 0.18s var(--ease), transform 0.12s var(--ease);
 }
-.btn:active { transform: translateY(1px); }
+.btn:active { transform: scale(0.97); }
 .btn svg { width: 1.15em; height: 1.15em; flex: none; }
 
 .btn--cotizar { --bg: var(--reflectivo); --fg: var(--tinta); }
@@ -421,9 +421,80 @@ h3 { font-size: var(--t-xl); line-height: 1.05; }
   box-shadow: 0 6px 18px rgba(22, 34, 45, 0.28);
   transition: transform 0.18s var(--ease), bottom 0.3s var(--ease);
 }
-.wsp:hover { transform: scale(1.06); }
+@media (hover: hover) and (pointer: fine) { .wsp:hover { transform: scale(1.06); } }
 .wsp svg { width: 1.7rem; height: 1.7rem; }
 body.has-bandeja .wsp { bottom: 5.75rem; }
+
+/* Movimiento: un solo lenguaje para todo el sitio ---------------------
+   --sale: entradas y respuestas (rápido al inicio, se asienta suave)
+   --mueve: cosas que se desplazan en pantalla (fotos que se descubren)
+   Todo lo que aparece con el scroll lo marca onell.js solo si está bajo el pliegue,
+   así nada parpadea al cargar ni se esconde sin JS. */
+:root {
+  --sale: cubic-bezier(0.23, 1, 0.32, 1);
+  --mueve: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* barra de avance de lectura bajo el encabezado, en amarillo reflectante */
+.hdr__avance {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--reflectivo);
+  transform: scaleX(0); transform-origin: left;
+  pointer-events: none;
+}
+
+/* subrayado del menú: crece desde la izquierda y viaja con la sección activa */
+.nav a { position: relative; }
+.nav a:hover, .nav a[aria-current="true"] { border-bottom-color: transparent; }
+.nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
+  background: var(--oxido);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.28s var(--sale);
+}
+.nav a:hover::after, .nav a[aria-current="true"]::after { transform: none; }
+
+/* respuesta al presionar en todo lo que se toca */
+.chip:active, .equipo__add:active, .wsp:active, .visor__btn:active { transform: scale(0.97); }
+.chip, .equipo__add { transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.16s var(--sale); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* aparece con el scroll */
+  .rv { opacity: 0; transform: translateY(18px); }
+  .rv.visto {
+    opacity: 1; transform: none;
+    transition: opacity 0.8s var(--sale), transform 0.8s var(--sale);
+    transition-delay: var(--rv-d, 0ms);
+  }
+  /* fotos: se descubren de abajo hacia arriba mientras la imagen se asienta */
+  .rv-foto img { clip-path: inset(0 0 100% 0); transform: scale(1.12); }
+  .rv-foto.visto img {
+    clip-path: inset(0 0 0 0); transform: none;
+    transition: clip-path 1.05s var(--mueve), transform 1.5s var(--sale);
+    transition-delay: var(--rv-d, 0ms);
+  }
+  /* la cinta reflectante se tiende al aparecer su sección */
+  .rv-cinta { transform: scaleX(0); transform-origin: left; }
+  .rv-cinta.visto { transform: none; transition: transform 1s var(--sale) 0.2s; }
+
+  /* botón de WhatsApp: llega un momento después de la página */
+  .wsp { animation: wsp-llega 0.6s var(--sale) 1.2s both; }
+  @keyframes wsp-llega { from { opacity: 0; transform: translateY(12px) scale(0.9); } }
+
+  /* mensajes del formulario */
+  .form__ok:not([hidden]), .form__error:not([hidden]) { animation: msj 0.35s var(--sale); }
+  @keyframes msj { from { opacity: 0; transform: translateY(-6px); } }
+}
+
+/* tarjetas de la flota y fotos de proyectos: reaccionan al pasar el mouse */
+@media (hover: hover) and (pointer: fine) {
+  .equipo { transition: transform 0.3s var(--sale), box-shadow 0.3s var(--sale); }
+  .equipo:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(22, 34, 45, 0.45); }
+  .equipo__foto img { transition: transform 0.6s var(--sale); }
+  .equipo:hover .equipo__foto img { transform: scale(1.04); }
+  .clientes li img { transition: filter 0.3s, opacity 0.3s; }
+  .clientes li:hover img { filter: none; opacity: 1; }
+}
 
 /* Entrada del hero: el único momento animado sin interacción --------- */
 @media (prefers-reduced-motion: no-preference) {
