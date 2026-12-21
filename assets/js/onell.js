@@ -284,4 +284,33 @@ const porId = new Map(FLOTA.map((m) => [m.id, m]));
 })();
 
 /* Año actual en el pie -------------------------------------------- */
+// Portada con video en bucle: solo se carga si el usuario no pidió reducir el movimiento.
+// Elige el archivo según el ancho, se pausa fuera de pantalla y tiene botón de pausa.
+(() => {
+  const fig = document.querySelector("[data-hero-video]");
+  if (!fig) return;
+  const video = fig.querySelector("video");
+  const boton = fig.querySelector(".hero__pausa");
+  const reducir = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reducir.matches || !video.canPlayType("video/mp4")) return;
+  const ahorro = navigator.connection && navigator.connection.saveData;
+  if (ahorro) return;
+  const grande = window.matchMedia("(min-width: 700px)").matches && window.devicePixelRatio * fig.clientWidth > 900;
+  video.src = grande ? video.dataset.srcGrande : video.dataset.srcChico;
+  video.preload = "auto";
+  let pausadoPorUsuario = false;
+  const reproducir = () => { const p = video.play(); if (p) p.catch(() => {}); };
+  video.addEventListener("playing", () => { fig.classList.add("reproduce"); boton.hidden = false; }, { once: true });
+  boton.addEventListener("click", () => {
+    pausadoPorUsuario = !video.paused;
+    if (pausadoPorUsuario) video.pause(); else reproducir();
+    boton.setAttribute("aria-pressed", String(pausadoPorUsuario));
+    boton.querySelector("span").textContent = pausadoPorUsuario ? "Reanudar animación" : "Pausar animación";
+  });
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { if (!pausadoPorUsuario) reproducir(); } else video.pause();
+  }, { threshold: 0.15 }).observe(fig);
+  reducir.addEventListener("change", (e) => { if (e.matches) { video.pause(); fig.classList.remove("reproduce"); boton.hidden = true; } });
+})();
+
 $$("[data-anio]").forEach((el) => (el.textContent = new Date().getFullYear()));

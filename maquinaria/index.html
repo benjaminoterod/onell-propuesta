@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <link rel="stylesheet" href="../assets/css/onell.css">
 <link rel="stylesheet" href="../assets/css/division.css">
-<link rel="preload" as="image" href="../assets/img/hero-altura.jpg">
+<link rel="preload" as="image" href="../assets/img/galpon-final.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -102,9 +102,17 @@
           <div><dt>Proyectos realizados</dt><dd>+100</dd></div>
         </dl>
       </div>
-      <figure class="foto hero__foto">
-        <img src="../assets/img/hero-altura.jpg" alt="Bulldozer Caterpillar y cargador frontal de Onell despejando un camino cubierto de nieve en la cordillera" width="1200" height="900" fetchpriority="high">
-        <figcaption>Proyecto Alturas, alta cordillera de Coquimbo. Despeje de caminos después de un temporal de nieve.</figcaption>
+      <figure class="foto hero__foto hero__foto--video" data-hero-video>
+        <div class="hero__marco">
+          <img src="../assets/img/galpon-final.jpg" alt="Recreación 3D de una excavadora, una retroexcavadora y un camión tolva estacionados frente a un galpón azul con el letrero Onell" width="1440" height="900" fetchpriority="high">
+          <video muted loop playsinline preload="none" poster="../assets/img/galpon-inicio.jpg" aria-hidden="true" tabindex="-1"
+            data-src-chico="../assets/video/galpon-800.mp4" data-src-grande="../assets/video/galpon-1280.mp4"></video>
+          <button class="hero__pausa" type="button" aria-pressed="false" hidden>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="i-pausa" d="M4 2h3v12H4zM9 2h3v12H9z"/><path class="i-play" d="M4 2l10 6-10 6z"/></svg>
+            <span>Pausar animación</span>
+          </button>
+        </div>
+        <figcaption>Recreación 3D: la flota sale del galpón lista para la faena.</figcaption>
       </figure>
     </div>
   </section>
@@ -463,6 +471,7 @@
       <span>© <span data-anio>2026</span> Empresas Onell. Todos los derechos reservados.</span>
       <a href="https://onell.cl/webmail" rel="nofollow">Webmail</a>
     </div>
+    <p class="pie__creditos">Animación de portada con modelos 3D de sarvesh12 (<a href="https://sketchfab.com/3d-models/excavator-cat-5f195244108c46e495a1e78040f02f7e" rel="noopener">excavadora</a>, <a href="https://sketchfab.com/3d-models/jcb-backhoe-loader-2a61c987f8b048f592e084b4eefc1dd1" rel="noopener">retroexcavadora</a>) y ElectroNick (<a href="https://sketchfab.com/3d-models/dump-truck-781c616da8f44982a59cb3fc3fa67f98" rel="noopener">camión tolva</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Cielo y texturas de Poly Haven.</p>
   </div>
 </footer>
 
