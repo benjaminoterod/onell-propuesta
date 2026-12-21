@@ -20,7 +20,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <link rel="stylesheet" href="../assets/css/onell.css">
 <link rel="stylesheet" href="../assets/css/division.css">
-<link rel="preload" as="image" href="../assets/img/galpon-final.jpg">
+<link rel="preload" as="image" href="../assets/img/galpon-final.jpg" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="../assets/img/galpon-final-alto.jpg" media="(max-aspect-ratio: 1/1)">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -85,54 +86,41 @@
 
 <main id="main">
 
-  <!-- Hero ------------------------------------------------------- -->
-  <section class="hero">
-    <div class="wrap hero__grid hero__grid--escena">
-      <div class="hero__txt entra">
-        <h1>Maquinaria pesada para trabajar donde el camino todavía no existe.</h1>
-        <span class="cinta" aria-hidden="true"></span>
-        <p class="lead">Arriendo de equipos con o sin operador, movimiento de tierra y obras viales para la minería y la construcción en la Región de Coquimbo. Desde 1994.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--cotizar" href="#cotizar">Solicitar cotización</a>
-          <a class="btn btn--borde" href="#flota">Ver la flota</a>
+  <!-- Hero: la flota sale del galpón mientras se baja ------------- -->
+  <section class="cine" data-cine aria-labelledby="hero-tit">
+    <div class="cine__escena">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="../assets/img/galpon-final-alto.jpg" width="810" height="1440">
+        <img class="cine__fija" src="../assets/img/galpon-final.jpg" alt="Recreación 3D de una excavadora, una retroexcavadora y un camión tolva de Onell frente a su galpón azul" width="1600" height="900" fetchpriority="high">
+      </picture>
+      <canvas class="cine__lienzo" aria-hidden="true"></canvas>
+      <div class="cine__velo" aria-hidden="true"></div>
+      <div class="wrap cine__txt">
+        <div class="cine__arriba">
+          <p class="cine__marca">Onell Maquinarias, desde 1994</p>
+          <h1 class="cine__tit" id="hero-tit">Maquinaria pesada para trabajar donde el camino todavía no existe.</h1>
         </div>
-        <dl class="hechos">
-          <div><dt>Año de fundación</dt><dd>1994</dd></div>
-          <div><dt>Equipos propios</dt><dd>+50</dd></div>
-          <div><dt>Proyectos realizados</dt><dd>+100</dd></div>
-        </dl>
+        <div class="cine__abajo">
+          <p class="lead cine__lead">Arriendo de equipos con o sin operador, movimiento de tierra y obras viales para la minería y la construcción en la Región de Coquimbo.</p>
+          <div class="hero__ctas cine__ctas">
+            <a class="btn btn--cotizar" href="#cotizar">Solicitar cotización</a>
+            <a class="btn btn--borde on-dark" href="#flota">Ver la flota</a>
+          </div>
+        </div>
       </div>
-      <figure class="hero__escena" data-escena data-cuadros="133" data-ruta="../assets/escena/">
-        <div class="hero__marco">
-          <img src="../assets/img/galpon-final.jpg" alt="Recreación 3D de una excavadora, una retroexcavadora y un camión tolva estacionados frente a un galpón azul con el letrero Onell" width="1440" height="900" fetchpriority="high">
-          <canvas aria-hidden="true"></canvas>
-          <p class="hero__pista" aria-hidden="true">Baja para abrir el portón</p>
-          <span class="hero__avance" aria-hidden="true"><i></i></span>
-        </div>
-        <figcaption>Recreación 3D: la flota sale del galpón lista para la faena.</figcaption>
-      </figure>
-
-      <ol class="pasos" aria-label="Cómo trabajamos">
-        <li class="paso" data-t="4.6">
-          <h2>Abrimos el portón</h2>
-          <p>Los equipos salen desde nuestro patio en Ceres, La Serena, y llegan a tu faena listos para trabajar.</p>
-        </li>
-        <li class="paso" data-t="9.2">
-          <h2>Excavadoras y retroexcavadoras</h2>
-          <p>Siete equipos para excavación masiva, zanjas, carguío y obras viales.</p>
-        </li>
-        <li class="paso" data-t="12.8">
-          <h2>Con o sin operador</h2>
-          <p>Arrienda solo el equipo o súmale un operador con experiencia en faenas mineras y de construcción.</p>
-        </li>
-        <li class="paso" data-t="17.6">
-          <h2>Camiones para mover tu material</h2>
-          <p>Quince camiones, entre tolvas y equipos de apoyo, para trasladar material entre la faena y el botadero.</p>
-          <a class="btn btn--borde" href="#flota">Ver la flota completa</a>
-        </li>
-      </ol>
+      <p class="cine__pista" aria-hidden="true"><span>Baja para abrir el portón</span></p>
+      <p class="cine__nota">Recreación 3D</p>
     </div>
   </section>
+
+  <div class="wrap cine__despues">
+    <p class="lead cine__lead-movil">Arriendo de equipos con o sin operador, movimiento de tierra y obras viales para la minería y la construcción en la Región de Coquimbo.</p>
+    <dl class="hechos cine__hechos">
+      <div><dt>Año de fundación</dt><dd>1994</dd></div>
+      <div><dt>Equipos propios</dt><dd>+50</dd></div>
+      <div><dt>Proyectos realizados</dt><dd>+100</dd></div>
+    </dl>
+  </div>
 
   <!-- Clientes --------------------------------------------------- -->
   <section class="clientes" aria-labelledby="clientes-tit">

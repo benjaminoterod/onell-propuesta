@@ -284,29 +284,26 @@ const porId = new Map(FLOTA.map((m) => [m.id, m]));
 })();
 
 /* Año actual en el pie -------------------------------------------- */
-// Portada de Maquinaria: la animación del galpón avanza con el scroll.
-// Cada paso del texto (data-t, en segundos de la animación) fija un punto de la línea de tiempo.
-// Sin JS, con "reducir movimiento" o con ahorro de datos, queda la imagen fija del cuadro final.
+// Portada de Maquinaria: la flota sale del galpón mientras se baja, y el título aparece palabra por palabra.
+// Hay dos secuencias: panorámica (w, 1280×720) y vertical para celulares (h, 540×960).
+// Sin JS, sin AVIF, con "reducir movimiento" o con ahorro de datos queda la imagen fija del final y todo el texto visible.
 (() => {
-  const fig = document.querySelector("[data-escena]");
-  if (!fig) return;
+  const sec = document.querySelector("[data-cine]");
+  if (!sec) return;
   const reducir = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ahorro = navigator.connection && navigator.connection.saveData;
-  if (reducir.matches || ahorro || !("IntersectionObserver" in window)) return;
+  if (reducir.matches || ahorro) return;
 
-  const seccion = fig.closest("section");
-  const canvas = fig.querySelector("canvas");
+  const N = 131;                 // cuadros por secuencia
+  const RUTA = "../assets/escena/";
+  const FIN_ANIM = 0.86;         // la animación termina antes del final del recorrido y queda quieta un momento
+  const escena = sec.querySelector(".cine__escena");
+  const canvas = sec.querySelector(".cine__lienzo");
   const ctx = canvas.getContext("2d");
-  const pista = fig.querySelector(".hero__pista");
-  const avance = fig.querySelector(".hero__avance i");
-  const pasos = Array.from(seccion.querySelectorAll(".paso[data-t]"));
-  const N = parseInt(fig.dataset.cuadros, 10);
-  const DUR = 17.6; // segundos de animación que cubren los cuadros
-  const ruta = fig.dataset.ruta;
-  const cuadros = new Array(N);
-  let actual = 0, objetivo = 0, dibujado = -1, visible = true, anclas = [[0, 0]];
-
-  seccion.classList.add("escena-activa");
+  const pista = sec.querySelector(".cine__pista");
+  const titulo = sec.querySelector(".cine__tit");
+  const abajo = sec.querySelector(".cine__abajo");
+  const raiz = document.documentElement;
 
   const soportaAvif = () => new Promise((ok) => {
     const img = new Image();
@@ -315,115 +312,124 @@ const porId = new Map(FLOTA.map((m) => [m.id, m]));
     img.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=";
   });
 
-  // Orden de carga: primero cuadros repartidos en toda la línea de tiempo, después los intermedios.
-  function ordenCarga() {
-    const orden = [], visto = new Set();
-    for (let salto = 32; salto >= 1; salto /= 2) {
-      for (let i = 0; i < N; i += salto) if (!visto.has(i)) { visto.add(i); orden.push(i); }
-      if (!visto.has(N - 1)) { visto.add(N - 1); orden.push(N - 1); }
-    }
-    return orden;
-  }
-
-  function cercano(i) {
-    for (let d = 0; d < N; d++) {
-      if (i - d >= 0 && cuadros[i - d]) return cuadros[i - d];
-      if (i + d < N && cuadros[i + d]) return cuadros[i + d];
-    }
-    return null;
-  }
-
-  function ajustarCanvas() {
-    const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.round(r.width * dpr));
-    canvas.height = Math.max(1, Math.round(r.height * dpr));
-    dibujado = -1;
-  }
-
-  function dibujar(i) {
-    const img = cercano(i);
-    if (!img) return;
-    const cw = canvas.width, ch = canvas.height;
-    const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-    const w = img.naturalWidth * s, h = img.naturalHeight * s;
-    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
-  }
-
-  // Anclas: scroll 0 = cuadro 0; cada paso centrado en pantalla = su segundo de animación.
-  function medirAnclas() {
-    const y0 = window.scrollY;
-    anclas = [[0, 0]].concat(pasos.map((p) => {
-      const r = p.getBoundingClientRect();
-      return [y0 + r.top + r.height / 2 - window.innerHeight / 2, parseFloat(p.dataset.t)];
-    }));
-  }
-
-  function tiempoEn(y) {
-    if (y <= anclas[0][0]) return 0;
-    for (let k = 1; k < anclas.length; k++) {
-      const [ya, ta] = anclas[k - 1], [yb, tb] = anclas[k];
-      if (y <= yb) return ta + (tb - ta) * Math.max(0, (y - ya) / Math.max(1, yb - ya));
-    }
-    return anclas[anclas.length - 1][1];
-  }
-
-  function alScroll() {
-    const y = window.scrollY;
-    objetivo = Math.min(N - 1, (tiempoEn(y) / DUR) * (N - 1));
-    pista.classList.toggle("oculta", y > 40);
-    // paso activo: el más cercano al centro de la pantalla
-    let mejor = null, dist = Infinity;
-    pasos.forEach((p) => {
-      const r = p.getBoundingClientRect();
-      const d = Math.abs(r.top + r.height / 2 - window.innerHeight / 2);
-      if (d < dist) { dist = d; mejor = p; }
-    });
-    pasos.forEach((p) => p.classList.toggle("activo", p === mejor && y > 40));
-  }
-
-  function bucle() {
-    if (!visible) return;
-    actual += (objetivo - actual) * 0.16;
-    if (Math.abs(objetivo - actual) < 0.02) actual = objetivo;
-    const i = Math.round(actual);
-    if (i !== dibujado) { dibujar(i); dibujado = i; }
-    avance.style.transform = "scaleX(" + (actual / (N - 1)).toFixed(4) + ")";
-    requestAnimationFrame(bucle);
-  }
-
   soportaAvif().then((avif) => {
-    const grande = fig.clientWidth > 520; // celulares: versión liviana de 704 px
-    const pref = avif && grande ? "g" : "c", ext = avif ? "avif" : "webp";
-    const url = (i) => ruta + pref + String(i).padStart(3, "0") + "." + ext;
-    const orden = ordenCarga();
-    let siguiente = 0;
-    const cargarUno = () => {
-      if (siguiente >= orden.length) return;
-      const i = orden[siguiente++], img = new Image();
-      img.decoding = "async";
-      img.onload = () => {
-        cuadros[i] = img;
-        if (i === 0) { ajustarCanvas(); medirAnclas(); alScroll(); fig.classList.add("escena-lista"); }
-        dibujado = -1;
-        cargarUno();
-      };
-      img.onerror = cargarUno;
-      img.src = url(i);
-    };
-    for (let k = 0; k < 6; k++) cargarUno();
-  });
+    if (!avif) return; // sin AVIF: queda la imagen fija y el texto completo
+    raiz.classList.add("cine-activo");
 
-  window.addEventListener("scroll", alScroll, { passive: true });
-  window.addEventListener("resize", () => { ajustarCanvas(); medirAnclas(); alScroll(); });
-  window.addEventListener("load", () => { medirAnclas(); alScroll(); });
-  new IntersectionObserver(([e]) => {
-    const antes = visible;
-    visible = e.isIntersecting;
-    if (visible && !antes) requestAnimationFrame(bucle);
-  }).observe(seccion);
-  medirAnclas();
-  alScroll();
-  requestAnimationFrame(bucle);
+    // el título se parte en palabras; los lectores de pantalla leen la frase completa
+    const frase = titulo.textContent.trim();
+    titulo.setAttribute("aria-label", frase);
+    titulo.innerHTML = frase.split(/\s+/).map((p) => '<span class="p" aria-hidden="true">' + p + "</span>").join(" ");
+    const spans = Array.from(titulo.querySelectorAll(".p"));
+
+    const vertical = window.matchMedia("(max-aspect-ratio: 1/1)");
+    let serie = vertical.matches ? "h" : "w";
+    let cuadros = new Array(N);
+    let actual = 0, objetivo = 0, dibujado = -1, visible = true, generacion = 0;
+
+    // primero cuadros repartidos en toda la animación, después los intermedios
+    function ordenCarga() {
+      const orden = [], visto = new Set();
+      for (let salto = 32; salto >= 1; salto /= 2) {
+        for (let i = 0; i < N; i += salto) if (!visto.has(i)) { visto.add(i); orden.push(i); }
+        if (!visto.has(N - 1)) { visto.add(N - 1); orden.push(N - 1); }
+      }
+      return orden;
+    }
+
+    function cargarSerie() {
+      const gen = ++generacion, orden = ordenCarga(), lista = new Array(N);
+      cuadros = lista;
+      let siguiente = 0;
+      const uno = () => {
+        if (gen !== generacion || siguiente >= orden.length) return;
+        const i = orden[siguiente++], img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+          if (gen !== generacion) return;
+          lista[i] = img;
+          if (i === 0) { ajustar(); raiz.classList.add("cine-listo"); }
+          dibujado = -1;
+          uno();
+        };
+        img.onerror = uno;
+        img.src = RUTA + serie + String(i).padStart(3, "0") + ".avif";
+      };
+      for (let k = 0; k < 6; k++) uno();
+    }
+
+    function cercano(i) {
+      for (let d = 0; d < N; d++) {
+        if (i - d >= 0 && cuadros[i - d]) return cuadros[i - d];
+        if (i + d < N && cuadros[i + d]) return cuadros[i + d];
+      }
+      return null;
+    }
+
+    function ajustar() {
+      const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(r.width * dpr));
+      canvas.height = Math.max(1, Math.round(r.height * dpr));
+      dibujado = -1;
+    }
+
+    // como object-fit: cover; en la panorámica el foco va un poco a la derecha, donde está el galpón
+    function pintar(img, alfa) {
+      const cw = canvas.width, ch = canvas.height;
+      const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      const w = img.naturalWidth * s, h = img.naturalHeight * s;
+      ctx.globalAlpha = alfa;
+      ctx.drawImage(img, (cw - w) * (serie === "w" ? 0.55 : 0.5), (ch - h) / 2, w, h);
+    }
+
+    // entre dos cuadros se funde uno sobre el otro: el movimiento se ve continuo
+    function dibujar(f) {
+      const a = Math.floor(f), b = Math.min(N - 1, a + 1), t = f - a;
+      const ia = cercano(a);
+      if (!ia) return;
+      pintar(ia, 1);
+      if (t > 0.02 && cuadros[b] && cuadros[b] !== ia) pintar(cuadros[b], t);
+      ctx.globalAlpha = 1;
+    }
+
+    const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+    function medir() {
+      const arriba = parseFloat(getComputedStyle(escena).top) || 0;
+      const recorrido = Math.max(1, sec.offsetHeight - escena.offsetHeight);
+      const progreso = Math.min(1, Math.max(0, (arriba - sec.getBoundingClientRect().top) / recorrido));
+      objetivo = Math.min(1, progreso / FIN_ANIM) * (N - 1);
+      pista.classList.toggle("oculta", progreso > 0.02);
+      // cada palabra del título se enciende a su turno entre el 3 % y el 50 % del recorrido
+      spans.forEach((s, i) => {
+        const ini = 0.03 + (i / spans.length) * 0.4;
+        s.style.setProperty("--o", (0.22 + 0.78 * suave(ini, ini + 0.08, progreso)).toFixed(3));
+      });
+      const oa = suave(0.5, 0.64, progreso);
+      abajo.style.setProperty("--o-abajo", oa.toFixed(3));
+      abajo.toggleAttribute("data-oculto", oa < 0.01);
+    }
+
+    function bucle() {
+      if (!visible) return;
+      actual += (objetivo - actual) * 0.18;
+      if (Math.abs(objetivo - actual) < 0.01) actual = objetivo;
+      if (Math.abs(actual - dibujado) > 0.004) { dibujar(actual); dibujado = actual; }
+      requestAnimationFrame(bucle);
+    }
+
+    cargarSerie();
+    medir();
+    window.addEventListener("scroll", medir, { passive: true });
+    window.addEventListener("resize", () => { ajustar(); medir(); });
+    vertical.addEventListener("change", (e) => { serie = e.matches ? "h" : "w"; cargarSerie(); });
+    new IntersectionObserver(([e]) => {
+      const antes = visible;
+      visible = e.isIntersecting;
+      if (visible && !antes) requestAnimationFrame(bucle);
+    }).observe(sec);
+    requestAnimationFrame(bucle);
+  });
 })();
 
 $$("[data-anio]").forEach((el) => (el.textContent = new Date().getFullYear()));
