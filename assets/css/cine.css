@@ -75,3 +75,21 @@
   .cine__ctas .btn { min-height: 3rem; padding: 0.7rem 1rem; font-size: var(--t-sm); }
   .cine__pista { bottom: auto; top: 46%; }
 }
+
+/* Portada con foto del equipo (reemplaza la animación 3D) ------------------- */
+.cine--foto .cine__fija { object-position: 50% 62%; }
+@media (max-aspect-ratio: 1/1) { .cine--foto .cine__fija { object-position: 56% 70%; } }
+/* velo algo más firme arriba: el cielo de la foto es claro */
+.cine--foto .cine__velo {
+  background:
+    linear-gradient(180deg, rgba(12, 22, 34, 0.62) 0%, rgba(12, 22, 34, 0.25) 38%, rgba(12, 22, 34, 0) 55%),
+    linear-gradient(0deg, rgba(12, 22, 34, 0.78) 0%, rgba(12, 22, 34, 0.35) 22%, rgba(12, 22, 34, 0) 40%),
+    linear-gradient(100deg, rgba(12, 22, 34, 0.45) 0%, rgba(12, 22, 34, 0) 50%);
+}
+.cine--foto .cine__tit .p { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  /* la foto se asienta despacio al cargar: da vida sin distraer */
+  .cine--foto .cine__fija { animation: foto-asienta 2.4s var(--sale) both; }
+  @keyframes foto-asienta { from { transform: scale(1.07); } }
+  .cine--foto .cine__abajo { animation: cine-llega 1s var(--sale) 0.45s both; }
+}
