@@ -281,3 +281,8 @@ html { scrollbar-color: rgba(22, 34, 45, 0.35) transparent; }
 .legal ul { padding-left: 1.2rem; display: grid; gap: 0.5rem; }
 .legal a { color: var(--oxido); }
 .legal__fecha { font-size: var(--t-sm); color: var(--piedra); }
+
+/* Página 404 */
+.error404 { min-height: 55vh; display: grid; align-content: center; justify-items: start; gap: 1rem; }
+.error404__n { margin: 0; font-size: clamp(5rem, 3rem + 10vw, 10rem); font-weight: 800; line-height: 0.8; font-variation-settings: "wdth" 62; color: var(--oxido); }
+.error404__btns { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }

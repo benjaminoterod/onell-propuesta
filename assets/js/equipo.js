@@ -8,35 +8,34 @@
   const G = "../assets/img/";
 
   // fotos grandes de Onell trabajando, por tipo de equipo
-  const gal = (pref, n) => Array.from({ length: n }, (_, i) => G + `${pref}_${i + 1}.jpg`);
   const GALERIAS = {
-    "Excavadora": [1, 2, 3, 5, 6].map((n) => G + `g-excavadoras_${n}.jpg`),
-    "Retroexcavadora": [1, 2, 3, 5, 6].map((n) => G + `g-excavadoras_${n}.jpg`),
-    "Bulldozer": gal("g-otras", 4),
-    "Cargador frontal": [G + "g-cargador_3.jpg", G + "g-cargador_4.jpg", G + "g-otras_iluminacion.jpg"],
-    "Manipulador telescópico": [G + "g-otras_5.jpg"],
-    "Motoniveladora": gal("g-moto", 4),
-    "Rodillo compactador": gal("g-moto", 4),
-    "Camión tolva": gal("g-camiones", 6),
-    "Camión aljibe": gal("g-camiones", 6),
-    "Camión pluma": gal("g-camiones", 6),
-    "Camión 3/4": gal("g-camiones", 6),
-    "Camión de combustible": gal("g-camiones", 6),
-    "Generador": [G + "g-otras_iluminacion.jpg"],
-    "Torre de iluminación": [G + "g-otras_iluminacion.jpg"],
-    "Cama baja": [G + "g-excavadoras_1.jpg", G + "g-excavadoras_5.jpg"],
+    "Excavadora": [G + "g-excavadoras_1.webp", G + "g-excavadoras_2.webp", G + "g-excavadoras_3.webp", G + "g-excavadoras_5.webp", G + "g-excavadoras_6.webp"],
+    "Retroexcavadora": [G + "g-excavadoras_1.webp", G + "g-excavadoras_2.webp", G + "g-excavadoras_3.webp", G + "g-excavadoras_5.webp", G + "g-excavadoras_6.webp"],
+    "Bulldozer": [G + "g-otras_1.webp", G + "g-otras_2.jpg", G + "g-otras_3.webp", G + "g-otras_4.jpg"],
+    "Cargador frontal": [G + "g-cargador_3.webp", G + "g-cargador_4.webp", G + "g-otras_iluminacion.webp"],
+    "Manipulador telescópico": [G + "g-otras_5.webp"],
+    "Motoniveladora": [G + "g-moto_1.webp", G + "g-moto_2.webp", G + "g-moto_3.webp", G + "g-moto_4.webp"],
+    "Rodillo compactador": [G + "g-moto_1.webp", G + "g-moto_2.webp", G + "g-moto_3.webp", G + "g-moto_4.webp"],
+    "Camión tolva": [G + "g-camiones_1.webp", G + "g-camiones_2.webp", G + "g-camiones_3.webp", G + "g-camiones_4.webp", G + "g-camiones_5.webp", G + "g-camiones_6.jpg"],
+    "Camión aljibe": [G + "g-camiones_1.webp", G + "g-camiones_2.webp", G + "g-camiones_3.webp", G + "g-camiones_4.webp", G + "g-camiones_5.webp", G + "g-camiones_6.jpg"],
+    "Camión pluma": [G + "g-camiones_1.webp", G + "g-camiones_2.webp", G + "g-camiones_3.webp", G + "g-camiones_4.webp", G + "g-camiones_5.webp", G + "g-camiones_6.jpg"],
+    "Camión 3/4": [G + "g-camiones_1.webp", G + "g-camiones_2.webp", G + "g-camiones_3.webp", G + "g-camiones_4.webp", G + "g-camiones_5.webp", G + "g-camiones_6.jpg"],
+    "Camión de combustible": [G + "g-camiones_1.webp", G + "g-camiones_2.webp", G + "g-camiones_3.webp", G + "g-camiones_4.webp", G + "g-camiones_5.webp", G + "g-camiones_6.jpg"],
+    "Generador": [G + "g-otras_iluminacion.webp"],
+    "Torre de iluminación": [G + "g-otras_iluminacion.webp"],
+    "Cama baja": [G + "g-excavadoras_1.webp", G + "g-excavadoras_5.webp"],
   };
 
   // portada: la foto grande que mejor muestra ese equipo (misma marca o tipo).
   // Si un equipo no está aquí, la portada es su propia foto ampliada.
   const PORTADA = {
-    "cat-320d": "g-excavadoras_1.jpg", "cat-325dl": "g-excavadoras_2.jpg", "cat-349": "g-excavadoras_2.jpg",
-    "sk350": "g-excavadoras_3.jpg", "sk485": "g-excavadoras_3.jpg",
-    "cat-d8t": "g-otras_1.jpg", "cat-950h": "g-cargador_3.jpg", "cat-th414": "g-otras_5.jpg",
-    "cat-140k": "g-moto_1.jpg", "nh-rg200": "g-moto_3.jpg",
-    "man-50480": "g-camiones_1.jpg", "man-41440": "g-camiones_1.jpg", "volvo-fm": "g-camiones_6.jpg",
-    "vw-17220": "g-camiones_4.jpg", "intl-7600": "g-camiones_3.jpg", "ford-2429": "g-camiones_2.jpg",
-    "camabaja": "g-excavadoras_1.jpg", "generador": "g-otras_iluminacion.jpg", "torre": "g-otras_iluminacion.jpg",
+    "cat-320d": "g-excavadoras_1.webp", "cat-325dl": "g-excavadoras_2.webp", "cat-349": "g-excavadoras_2.webp",
+    "sk350": "g-excavadoras_3.webp", "sk485": "g-excavadoras_3.webp",
+    "cat-d8t": "g-otras_1.webp", "cat-950h": "g-cargador_3.webp", "cat-th414": "g-otras_5.webp",
+    "cat-140k": "g-moto_1.webp", "nh-rg200": "g-moto_3.webp",
+    "man-50480": "g-camiones_1.webp", "man-41440": "g-camiones_1.webp", "volvo-fm": "g-camiones_6.jpg",
+    "vw-17220": "g-camiones_4.webp", "intl-7600": "g-camiones_3.webp", "ford-2429": "g-camiones_2.webp",
+    "camabaja": "g-excavadoras_1.webp", "generador": "g-otras_iluminacion.webp", "torre": "g-otras_iluminacion.webp",
   };
 
   const TIPOS = {
@@ -239,6 +238,21 @@
           </li>`).join("")}
       </ul>
     </section>` : ""}`;
+
+  // datos estructurados para Google (ruta y ficha del equipo)
+  const abs = (u) => new URL(u, location.href).href;
+  const ld = document.createElement("script");
+  ld.type = "application/ld+json";
+  ld.textContent = JSON.stringify([
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Maquinaria", item: abs("./") },
+      { "@type": "ListItem", position: 2, name: "Flota", item: abs("./#flota") },
+      { "@type": "ListItem", position: 3, name: m.modelo, item: location.href },
+    ] },
+    { "@context": "https://schema.org", "@type": "Product", name: nombre, category: m.cat, description: t.desc,
+      image: fotos.map((f) => abs(f.src)), ...(marca ? { brand: { "@type": "Brand", name: marca } } : {}) },
+  ]);
+  document.head.appendChild(ld);
 
   // galería: las miniaturas cambian la foto principal; la principal abre el visor
   const principal = $(".ficha__principal", raiz);
