@@ -67,7 +67,9 @@ html { scrollbar-color: rgba(22, 34, 45, 0.35) transparent; }
 .marca img { height: 2.4rem; }
 .menu-btn { border-radius: 999px; background: rgba(255, 255, 255, 0.6); }
 .menu-movil {
-  inset: calc(var(--header-h) + 0.25rem) var(--panel-m) auto;
+  pointer-events: auto; /* el encabezado deja pasar los clics; el menú debe recibirlos */
+  position: absolute; /* cuelga del encabezado, esté donde esté (con o sin aviso arriba) */
+  inset: calc(100% + 0.25rem) var(--panel-m) auto;
   border: 1px solid var(--linea);
   border-radius: var(--radio-g);
   background: var(--vidrio);
