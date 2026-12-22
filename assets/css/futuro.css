@@ -221,3 +221,14 @@ html { scrollbar-color: rgba(22, 34, 45, 0.35) transparent; }
 @media (max-width: 999px) { .hdr__in { gap: 0.6rem; } }
 .menu-movil__inicio { color: var(--oxido); }
 
+
+/* Tarjetas de la flota: toda la tarjeta lleva a la ficha del equipo */
+.equipo { position: relative; }
+.equipo__link { color: inherit; text-decoration: none; }
+.equipo__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.equipo__link:focus-visible { outline: none; }
+.equipo:has(.equipo__link:focus-visible) { outline: 3px solid var(--oxido); outline-offset: 3px; }
+.equipo__add { position: relative; z-index: 2; }
+.equipo__ver { margin: 0.35rem 0 0; font-size: var(--t-xs); font-weight: 650; color: var(--oxido); }
+.equipo__ver::after { content: " ›"; }
+@media (hover: hover) and (pointer: fine) { .equipo:hover .equipo__modelo { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; } }

@@ -119,7 +119,8 @@ const porId = new Map(FLOTA.map((m) => [m.id, m]));
       <div class="equipo__foto"><img src="${m.foto}" alt="${m.tipo} ${m.modelo}" loading="lazy" width="360" height="225"></div>
       <div class="equipo__txt">
         <p class="equipo__tipo">${m.tipo}</p>
-        <h3 class="equipo__modelo">${m.modelo}</h3>
+        <h3 class="equipo__modelo"><a class="equipo__link" href="equipo.html?id=${m.id}">${m.modelo}</a></h3>
+        <p class="equipo__ver" aria-hidden="true">Ver ficha</p>
         ${m.nota ? `<p class="equipo__nota">${m.nota}</p>` : ""}
       </div>
       <button type="button" class="equipo__add" data-id="${m.id}" aria-pressed="false">
