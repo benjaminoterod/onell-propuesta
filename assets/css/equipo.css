@@ -10,7 +10,12 @@
 .migas [aria-current] { color: var(--tinta); font-weight: 650; }
 
 .ficha__grid { display: grid; gap: clamp(1.75rem, 1rem + 3vw, 4rem); align-items: start; }
-@media (min-width: 960px) { .ficha__grid { grid-template-columns: 7fr 5fr; } }
+@media (min-width: 960px) {
+  .ficha__grid { grid-template-columns: 7fr 5fr; grid-template-areas: "gal txt" "pasos txt"; grid-template-rows: auto 1fr; row-gap: 2rem; }
+  .ficha__galeria { grid-area: gal; }
+  .ficha__txt { grid-area: txt; position: sticky; top: calc(var(--header-h, 4.5rem) + 2.5rem); }
+  .ficha__pasos { grid-area: pasos; }
+}
 .ficha__grid > * { min-width: 0; } /* la tira de miniaturas no ensancha la página */
 
 /* galería */
@@ -91,3 +96,37 @@
   .ficha__datos { grid-template-columns: 1fr; }
   .ficha__ctas .btn { flex: 1 1 100%; }
 }
+
+/* cómo se arrienda (bajo la galería en computador, después del texto en celular) */
+.ficha__pasos {
+  align-self: start;
+  display: grid; gap: 1.4rem;
+  padding: clamp(1.4rem, 1rem + 1.5vw, 2rem);
+  color: var(--nieve);
+  background:
+    radial-gradient(ellipse 70% 90% at 100% 0%, rgba(212, 238, 26, 0.12), transparent 60%),
+    var(--tinta);
+  border-radius: var(--radio-g, 22px);
+  box-shadow: var(--sombra-2, 0 20px 40px -20px rgba(22, 34, 45, 0.35));
+}
+.ficha__pasos h2 { font-size: var(--t-xl); color: var(--nieve); }
+.ficha__pasos ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; counter-reset: paso; }
+@media (min-width: 700px) { .ficha__pasos ol { grid-template-columns: repeat(3, 1fr); } }
+.ficha__pasos ol li { counter-increment: paso; display: grid; gap: 0.35rem; align-content: start; }
+.ficha__pasos ol li::before {
+  content: counter(paso);
+  display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: 0.3rem;
+  border-radius: 50%; background: var(--reflectivo); color: var(--tinta);
+  font-weight: 750; font-size: var(--t-sm);
+}
+.ficha__pasos strong { font-weight: 700; }
+.ficha__pasos ol span { font-size: var(--t-sm); color: rgba(242, 243, 240, 0.72); line-height: 1.45; }
+.ficha__sellos {
+  list-style: none; margin: 0; padding: 1.2rem 0 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+  border-top: 1px solid rgba(242, 243, 240, 0.14);
+}
+.ficha__sellos li { display: grid; gap: 0.15rem; }
+.ficha__sellos b { font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem); font-variation-settings: "wdth" 70; line-height: 1; color: var(--reflectivo); }
+.ficha__sellos span { font-size: var(--t-xs); color: rgba(242, 243, 240, 0.7); }
+@media (max-width: 959px) { .ficha__pasos { order: 1; } }

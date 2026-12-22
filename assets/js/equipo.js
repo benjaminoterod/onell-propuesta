@@ -10,8 +10,8 @@
   // fotos grandes de Onell trabajando, por tipo de equipo
   const gal = (pref, n) => Array.from({ length: n }, (_, i) => G + `${pref}_${i + 1}.jpg`);
   const GALERIAS = {
-    "Excavadora": gal("g-excavadoras", 6),
-    "Retroexcavadora": gal("g-excavadoras", 6),
+    "Excavadora": [1, 2, 3, 5, 6].map((n) => G + `g-excavadoras_${n}.jpg`),
+    "Retroexcavadora": [1, 2, 3, 5, 6].map((n) => G + `g-excavadoras_${n}.jpg`),
     "Bulldozer": gal("g-otras", 4),
     "Cargador frontal": [G + "g-cargador_3.jpg", G + "g-cargador_4.jpg", G + "g-otras_iluminacion.jpg"],
     "Manipulador telescópico": [G + "g-otras_5.jpg"],
@@ -24,6 +24,19 @@
     "Camión de combustible": gal("g-camiones", 6),
     "Generador": [G + "g-otras_iluminacion.jpg"],
     "Torre de iluminación": [G + "g-otras_iluminacion.jpg"],
+    "Cama baja": [G + "g-excavadoras_1.jpg", G + "g-excavadoras_5.jpg"],
+  };
+
+  // portada: la foto grande que mejor muestra ese equipo (misma marca o tipo).
+  // Si un equipo no está aquí, la portada es su propia foto ampliada.
+  const PORTADA = {
+    "cat-320d": "g-excavadoras_1.jpg", "cat-325dl": "g-excavadoras_2.jpg", "cat-349": "g-excavadoras_2.jpg",
+    "sk350": "g-excavadoras_3.jpg", "sk485": "g-excavadoras_3.jpg",
+    "cat-d8t": "g-otras_1.jpg", "cat-950h": "g-cargador_3.jpg", "cat-th414": "g-otras_5.jpg",
+    "cat-140k": "g-moto_1.jpg", "nh-rg200": "g-moto_3.jpg",
+    "man-50480": "g-camiones_1.jpg", "man-41440": "g-camiones_1.jpg", "volvo-fm": "g-camiones_6.jpg",
+    "vw-17220": "g-camiones_4.jpg", "intl-7600": "g-camiones_3.jpg", "ford-2429": "g-camiones_2.jpg",
+    "camabaja": "g-excavadoras_1.jpg", "generador": "g-otras_iluminacion.jpg", "torre": "g-otras_iluminacion.jpg",
   };
 
   const TIPOS = {
@@ -131,8 +144,12 @@
   const propio = PROPIOS[m.id] || {};
   const marca = /^(Caterpillar|Kobelco|John Deere|New Holland|Volkswagen|Volvo|MAN|Ford|International|Hyundai|Random)\b/.exec(m.modelo)?.[1];
   const grande = m.foto.replace("/flota/", "/flota/grande/");
-  const fotos = [{ src: grande, alt: `${nombre} de Onell Maquinarias`, propia: true }]
-    .concat((GALERIAS[m.tipo] || []).map((src, i) => ({ src, alt: `${m.cat}: equipo de Onell en faena (${i + 1})` })));
+  const propiaFoto = { src: grande, alt: `${nombre} de Onell Maquinarias`, pie: "Foto del equipo" };
+  const portada = PORTADA[m.id] && { src: G + PORTADA[m.id], alt: `${m.tipo} de la flota de Onell en faena`, pie: "Flota de Onell en faena" };
+  const resto = (GALERIAS[m.tipo] || [])
+    .filter((src) => !portada || src !== portada.src)
+    .map((src, i) => ({ src, alt: `${m.cat}: equipo de Onell en faena (${i + 1})`, pie: "Flota de Onell en faena" }));
+  const fotos = (portada ? [portada, propiaFoto] : [propiaFoto]).concat(resto);
   const wsp = `https://wa.me/56944313924?text=${encodeURIComponent(`Hola, quiero cotizar: ${nombre}.`)}`;
   const otros = FLOTA.filter((x) => x.cat === m.cat && x.id !== m.id);
 
@@ -151,7 +168,7 @@
           <img src="${fotos[0].src}" alt="${esc(fotos[0].alt)}" width="720" height="450" fetchpriority="high">
           <span class="ficha__lupa" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4M11 8.5v5M8.5 11h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
         </a>
-        <p class="ficha__pie" id="ficha-pie">Foto del equipo</p>
+        <p class="ficha__pie" id="ficha-pie">${fotos[0].pie}</p>
         ${fotos.length > 1 ? `
         <ul class="ficha__minis" aria-label="Fotos">
           ${fotos.map((f, i) => `
@@ -161,6 +178,20 @@
         </ul>` : ""}
         <div hidden>${fotos.map((f) => `<a href="${f.src}" data-galeria="eq" data-alt="${esc(f.alt)}"></a>`).join("")}</div>
       </div>
+
+      <aside class="ficha__pasos" aria-labelledby="pasos-tit">
+        <h2 id="pasos-tit">Cómo se arrienda</h2>
+        <ol>
+          <li><strong>Pides la cotización</strong><span>Agrega este equipo y los que necesites, o escríbenos por WhatsApp.</span></li>
+          <li><strong>Te respondemos</strong><span>Con disponibilidad, valor y si va con operador.</span></li>
+          <li><strong>Lo llevamos a tu faena</strong><span>Coordinamos el traslado en cama baja hasta la obra.</span></li>
+        </ol>
+        <ul class="ficha__sellos">
+          <li><b>1994</b><span>Trabajando en la región</span></li>
+          <li><b>${FLOTA.length}</b><span>Equipos en la flota</span></li>
+          <li><b>Norte</b><span>Coquimbo y faenas mineras</span></li>
+        </ul>
+      </aside>
 
       <div class="ficha__txt">
         <p class="ficha__tipo">${esc(m.tipo)}</p>
@@ -217,7 +248,7 @@
     const img = $("img", principal);
     img.src = f.src; img.alt = f.alt;
     principal.href = f.src; principal.dataset.alt = f.alt;
-    pie.textContent = f.propia ? "Foto del equipo" : `Flota de Onell en faena: ${m.cat.toLowerCase()}`;
+    pie.textContent = f.pie;
     $$(".ficha__mini", raiz).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     if (img.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       img.animate([{ opacity: 0.4, transform: "scale(1.02)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
