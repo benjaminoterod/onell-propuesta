@@ -30,6 +30,10 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
   $$("a", menu).forEach((a) => a.addEventListener("click", () => set(false)));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+  // un clic fuera del menú lo cierra
+  document.addEventListener("click", (e) => {
+    if (btn.getAttribute("aria-expanded") === "true" && !menu.contains(e.target) && !btn.contains(e.target)) set(false);
+  });
 })();
 
 /* Flecha para volver ----------------------------------------------

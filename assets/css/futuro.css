@@ -65,7 +65,7 @@ html { scrollbar-color: rgba(22, 34, 45, 0.35) transparent; }
 .hdr.is-scrolled .hdr__in { box-shadow: 0 0 0 1px var(--linea), var(--sombra-2); }
 .hdr .hdr__avance { left: 1.5rem; right: 1.5rem; bottom: 0; border-radius: 2px; }
 .marca img { height: 2.4rem; }
-.menu-btn { border-radius: 999px; background: rgba(255, 255, 255, 0.6); }
+.menu-btn { border-radius: 999px; background: rgba(255, 255, 255, 0.6); flex: none; }
 .menu-movil {
   pointer-events: auto; /* el encabezado deja pasar los clics; el menú debe recibirlos */
   position: absolute; /* cuelga del encabezado, esté donde esté (con o sin aviso arriba) */
@@ -286,3 +286,30 @@ html { scrollbar-color: rgba(22, 34, 45, 0.35) transparent; }
 .error404 { min-height: 55vh; display: grid; align-content: center; justify-items: start; gap: 1rem; }
 .error404__n { margin: 0; font-size: clamp(5rem, 3rem + 10vw, 10rem); font-weight: 800; line-height: 0.8; font-variation-settings: "wdth" 62; color: var(--oxido); }
 .error404__btns { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+
+/* Computador: también el botón de 3 líneas, junto al menú completo.
+   El panel se abre como desplegable alineado al borde derecho de la cápsula. */
+@media (min-width: 1000px) {
+  .hdr .menu-btn { display: inline-grid !important; flex: none; margin-left: 0.25rem; }
+  .hdr .menu-movil:not([hidden]) { display: grid !important; }
+  .hdr .menu-movil {
+    left: auto;
+    right: calc(var(--panel-m) + max(0px, (100% - 2 * var(--panel-m) - (var(--max) - 2 * var(--gutter) + 2.4rem)) / 2));
+    width: 21rem;
+    padding: 0.5rem 1.25rem 0.75rem;
+    transform-origin: top right;
+  }
+  .hdr .menu-movil a { font-size: 1.15rem; padding: 0.65rem 0; }
+}
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .hdr .menu-movil:not([hidden]) { animation: menu-abre 0.18s var(--sale) both; }
+  @keyframes menu-abre { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+}
+
+/* Celulares muy angostos (iPhone SE antiguo y similares): todo cabe en la cápsula,
+   también con la flecha de volver, sin empujar fuera el botón de menú */
+@media (max-width: 359px) {
+  .hdr__in { padding-inline: 0.6rem 0.4rem; gap: 0.35rem; }
+  .marca img { display: none; }
+  .hdr .btn--cotizar { padding-inline: 0.85rem; }
+}
