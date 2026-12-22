@@ -32,6 +32,34 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
 })();
 
+/* Flecha para volver ----------------------------------------------
+   Aparece al llegar desde otra página del sitio o al saltar a una sección.
+   Devuelve a donde estabas; si la página se abrió directo, lleva al inicio. */
+(() => {
+  const btn = $(".atras");
+  if (!btn) return;
+  const inicio = new URL($(".marca")?.getAttribute("href") || "./", location.href);
+  const esInicio = new URL("./", inicio).pathname === new URL("./", location.href).pathname;
+  let interno = false;
+  try {
+    const ref = new URL(document.referrer);
+    interno = ref.origin === location.origin && ref.pathname.startsWith(new URL("./", inicio).pathname) && ref.href !== location.href;
+  } catch (e) { /* sin referente */ }
+  let pasos = 0; // saltos a secciones hechos en esta página
+  const pintar = () => { btn.hidden = !(pasos > 0 || interno || !esInicio); };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href^='#']");
+    if (a && a.getAttribute("href") !== location.hash) { pasos++; requestAnimationFrame(pintar); }
+  });
+  btn.addEventListener("click", () => {
+    if (pasos > 0) { pasos--; history.back(); }
+    else if (interno) history.back();
+    else location.href = inicio.href;
+    requestAnimationFrame(pintar);
+  });
+  pintar();
+})();
+
 /* Nav activo según la sección visible ------------------------------ */
 (() => {
   const links = $$(".nav a[href^='#']");

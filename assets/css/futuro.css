@@ -196,3 +196,28 @@ html { scrollbar-color: rgba(22, 34, 45, 0.35) transparent; }
 
 /* pista de la portada: una sola línea, en cápsula de vidrio */
 .cine__pista span { white-space: nowrap; }
+
+/* Flecha para volver: botón redondo de vidrio a la izquierda del logo */
+.atras {
+  flex: none;
+  display: inline-grid; place-items: center;
+  width: 2.6rem; height: 2.6rem;
+  margin-left: -0.55rem;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.16s var(--sale);
+}
+.atras[hidden] { display: none; }
+.atras svg { width: 1.25rem; height: 1.25rem; }
+.atras:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) { .atras:hover { background: #fff; border-color: var(--linea-fuerte); } }
+@media (prefers-reduced-motion: no-preference) {
+  .atras:not([hidden]) { animation: atras-llega 0.35s var(--sale); }
+  @keyframes atras-llega { from { opacity: 0; transform: translateX(6px); } }
+}
+@media (max-width: 999px) { .hdr__in { gap: 0.6rem; } }
+.menu-movil__inicio { color: var(--oxido); }
+
