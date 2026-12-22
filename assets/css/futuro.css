@@ -267,3 +267,17 @@ html { scrollbar-color: rgba(22, 34, 45, 0.35) transparent; }
   .pie__mapa-card { position: static; max-width: none; border-radius: 0; background: var(--nieve); }
   .pie__mapa-btns .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Aviso legal y página de privacidad */
+.pie__legal { display: inline-flex; flex-wrap: wrap; gap: 1.25rem; }
+.form__privacidad, .trabaja__nota { margin: 0.25rem 0 0; font-size: var(--t-xs); opacity: 0.75; max-width: 40em; }
+.form__privacidad a, .trabaja__nota a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.legal { max-width: 46rem; padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--sec); }
+.legal .migas { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; font-size: var(--t-sm); color: var(--tinta-2); }
+.legal .migas a { color: var(--tinta-2); }
+.legal h1 { font-size: clamp(2.4rem, 1.6rem + 3vw, 4rem); font-variation-settings: "wdth" 68; line-height: 0.95; margin-bottom: 1.25rem; }
+.legal h2 { font-size: var(--t-xl); margin: 2.5rem 0 0.75rem; }
+.legal p, .legal li { line-height: 1.6; }
+.legal ul { padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+.legal a { color: var(--oxido); }
+.legal__fecha { font-size: var(--t-sm); color: var(--piedra); }

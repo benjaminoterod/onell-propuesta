@@ -50,7 +50,7 @@
     },
     "Bulldozer": {
       desc: "Bulldozer de orugas para empuje de material, escarpe y apertura de caminos donde todavía no hay huella. Trabaja en pendientes y terreno de alta montaña.",
-      usos: ["Apertura de caminos y accesos", "Escarpe y empuje de material", "Construcción de plataformas", "Limpieza de nieve en caminos mineros"],
+      usos: ["Apertura de caminos y accesos", "Escarpe y empuje de material", "Construcción de plataformas", "Trabajo en alta montaña"],
     },
     "Cargador frontal": {
       desc: "Cargador frontal sobre ruedas para carguío rápido de camiones, acopio y manejo de áridos. Se mueve ágil dentro de la faena entre frentes de trabajo.",
@@ -62,7 +62,7 @@
     },
     "Motoniveladora": {
       desc: "Motoniveladora para perfilar y nivelar caminos y plataformas con precisión. Clave en la construcción y mantención de caminos de faena y rutas públicas.",
-      usos: ["Perfilado y nivelación de caminos", "Mantención de caminos mineros", "Conformación de plataformas", "Limpieza de cunetas y despeje de nieve"],
+      usos: ["Perfilado y nivelación de caminos", "Mantención de caminos mineros", "Conformación de plataformas", "Limpieza de cunetas y bermas"],
     },
     "Rodillo compactador": {
       desc: "Rodillo compactador vibratorio para compactar bases, sub-bases y rellenos. Acompaña a la motoniveladora para dejar el camino firme y parejo.",
