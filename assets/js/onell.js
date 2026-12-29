@@ -585,3 +585,20 @@ const porId = new Map(FLOTA.map((m) => [m.id, m]));
 })();
 
 $$("[data-anio]").forEach((el) => (el.textContent = new Date().getFullYear()));
+
+// Clientes: la lista se duplica para que la cinta pase sin cortes (la copia no se lee dos veces)
+(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  $$(".clientes__in > ul").forEach((ul) => {
+    const cinta = document.createElement("div");
+    cinta.className = "clientes__cinta";
+    const pista = document.createElement("div");
+    pista.className = "clientes__pista";
+    ul.replaceWith(cinta);
+    cinta.append(pista);
+    const copia = ul.cloneNode(true);
+    copia.setAttribute("aria-hidden", "true");
+    copia.querySelectorAll("img").forEach((i) => (i.alt = ""));
+    pista.append(ul, copia);
+  });
+})();
