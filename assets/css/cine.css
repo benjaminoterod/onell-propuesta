@@ -129,8 +129,8 @@
   .cine--foto .cine__marca { animation: marca-llega 0.9s var(--sale) 0.1s both; }
   @keyframes marca-llega { from { opacity: 0; letter-spacing: 0.4em; } }
   .cine--foto .cine__tit .w {
-    animation: palabra-llega 1.5s var(--sale) both;
-    animation-delay: calc(0.35s + var(--i) * 0.13s);
+    animation: palabra-llega 0.9s var(--sale) both;
+    animation-delay: calc(0.2s + var(--i) * 0.07s);
   }
   @keyframes palabra-llega {
     from {
@@ -140,5 +140,5 @@
     }
     60% { opacity: 1; }
   }
-  .cine--foto .cine__abajo { animation: cine-llega 1s var(--sale) 1.6s both; }
+  .cine--foto .cine__abajo { animation: cine-llega 0.8s var(--sale) 0.85s both; }
 }

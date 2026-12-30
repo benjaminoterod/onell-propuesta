@@ -17,7 +17,7 @@
   --roca: #e5e1d8;
   --tinta: #16222d;
   --tinta-2: #3d4a55;
-  --piedra: #6b7680;
+  --piedra: #5f6a74;
   --oxido: #a4441c;
   --oxido-claro: #e07a4a;
   --reflectivo: #d4ee1a;
@@ -347,9 +347,8 @@ h3 { font-size: var(--t-xl); line-height: 1.05; }
 .trabaja { display: grid; gap: 3rem; }
 .trabaja > div { display: grid; gap: 1.25rem; justify-items: start; align-content: start; }
 .comunicado {
-  background: var(--papel);
-  border: 1px solid var(--linea);
-  border-left: 6px solid var(--oxido);
+  background: #fbf3ee;
+  border: 1px solid rgba(164, 68, 28, 0.32);
   border-radius: var(--radio);
   padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
   display: grid;
